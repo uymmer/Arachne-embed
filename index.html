@@ -21,22 +21,22 @@ code{background:rgba(255,255,255,.12);padding:1px 6px;border-radius:5px}
 <body>
 <div class="wrap">
 <h1>🕷️ Arachne 看板娘</h1>
-<p class="sub">把下面这段代码贴到你网站的 <code>&lt;/body&gt;</code> 前面，右下角就会出现 Arachne。模型和台词都走 CDN，不用下载任何文件。这个页面本身就装了她，右下角就是效果。</p>
+<p class="sub">把下面这段代码贴到你网站的 <code>&lt;/body&gt;</code> 前面，右下角就会出现 Arachne（默认半身显示）。模型和台词都走 CDN，不用下载任何文件。这个页面本身就装了她，右下角就是效果。</p>
 <div class="card">
 <button id="copyBtn">一键复制代码</button>
-<pre id="code">&lt;!-- Arachne 看板娘 --&gt;
-&lt;style&gt;#waifu-tips{font-family:system-ui,-apple-system,&#x27;PingFang SC&#x27;,&#x27;Microsoft YaHei&#x27;,sans-serif}&lt;/style&gt;
+<pre id="code">&lt;!-- Arachne 看板娘（默认半身，工具栏可切全身） --&gt;
+&lt;style&gt;#waifu-tips{font-family:system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif}&lt;/style&gt;
 &lt;script&gt;
 function loadExternalResource(url, type) {
   return new Promise((resolve, reject) =&gt; {
     let tag;
-    if (type === &#x27;css&#x27;) {
-      tag = document.createElement(&#x27;link&#x27;);
-      tag.rel = &#x27;stylesheet&#x27;;
+    if (type === 'css') {
+      tag = document.createElement('link');
+      tag.rel = 'stylesheet';
       tag.href = url;
-    } else if (type === &#x27;js&#x27;) {
-      tag = document.createElement(&#x27;script&#x27;);
-      tag.type = &#x27;module&#x27;;
+    } else if (type === 'js') {
+      tag = document.createElement('script');
+      tag.type = 'module';
       tag.src = url;
     }
     if (tag) {
@@ -47,52 +47,118 @@ function loadExternalResource(url, type) {
   });
 }
 (async () =&gt; {
-  const live2d_path = &#x27;https://fastly.jsdelivr.net/npm/live2d-widgets@1.0.1/dist/&#x27;;
+  const live2d_path = 'https://fastly.jsdelivr.net/npm/live2d-widgets@1.0.1/dist/';
   await Promise.all([
-    loadExternalResource(live2d_path + &#x27;waifu.css&#x27;, &#x27;css&#x27;),
-    loadExternalResource(&#x27;https://fastly.jsdelivr.net/gh/uymmer/Arachne@327b852/waifu-tips.js&#x27;, &#x27;js&#x27;)
+    loadExternalResource(live2d_path + 'waifu.css', 'css'),
+    loadExternalResource('https://fastly.jsdelivr.net/gh/uymmer/Arachne@327b852/waifu-tips.js', 'js')
   ]);
   initWidget({
-    waifuPath: &#x27;https://fastly.jsdelivr.net/gh/uymmer/Arachne@6c42257/waifu-tips.json&#x27;,
-    cubism2Path: live2d_path + &#x27;live2d.min.js&#x27;,
-    cubism5Path: &#x27;https://cubism.live2d.com/sdk-web/cubismcore/live2dcubismcore.min.js&#x27;,
-    tools: [&#x27;hitokoto&#x27;, &#x27;asteroids&#x27;, &#x27;switch-model&#x27;, &#x27;photo&#x27;, &#x27;info&#x27;, &#x27;quit&#x27;],
+    waifuPath: 'https://fastly.jsdelivr.net/gh/uymmer/Arachne@6c42257/waifu-tips.json',
+    cubism2Path: live2d_path + 'live2d.min.js',
+    cubism5Path: 'https://cubism.live2d.com/sdk-web/cubismcore/live2dcubismcore.min.js',
+    tools: ['hitokoto', 'asteroids', 'switch-model', 'photo', 'info', 'quit'],
     drag: true,
-    logLevel: &#x27;warn&#x27;
+    logLevel: 'warn'
   });
+
+  // 半身（同 Alist @6c42257 配置）：默认半身，换装后自动半身，
+  // 工具栏半身按钮可切回全身；手动切到全身后轮询不会覆盖，直到下次换装。
+  let halfBody = true;
+  let manualFullFor = null; // 手动切全身时对应的 modelId
+  let lastModelId = null;
+  let appliedKey = null;    // 已应用的 modelId + 半身/全身状态
+  let applying = false;
+  const halfPath = p =&gt; p.replace(/\.model3\.json$/, '-half.model3.json');
+  async function syncHalf(widget) {
+    const key = widget.modelId + ':' + halfBody;
+    if (key === appliedKey || applying) return;
+    const model = widget.models &amp;&amp; widget.models[widget.modelId];
+    const full = model &amp;&amp; (Array.isArray(model.paths) ? model.paths[0] : model.paths);
+    if (!full) return;
+    appliedKey = key;
+    applying = true;
+    try {
+      await widget.cubism5model.changeModel(halfBody ? halfPath(full) : full);
+    } catch (e) {
+      console.warn('Arachne 半身切换失败', e);
+    }
+    applying = false;
+  }
+  function addHalfButton() {
+    const tool = document.getElementById('waifu-tool');
+    if (!tool || document.getElementById('waifu-tool-half')) return;
+    const btn = document.createElement('span');
+    btn.id = 'waifu-tool-half';
+    btn.title = '半身 / 全身';
+    btn.innerHTML = '&lt;img src="https://fastly.jsdelivr.net/gh/uymmer/Arachne@6c42257/bust-icon.png" alt="半身" style="width:24px;height:24px;object-fit:contain;vertical-align:middle"&gt;';
+    // 捕获阶段先同步手动状态，避免轮询把手动全身覆盖回半身
+    btn.addEventListener('click', async () =&gt; {
+      halfBody = !halfBody;
+      const widget = window.__arachneWidget;
+      manualFullFor = halfBody ? null : (widget ? widget.modelId : null);
+      if (widget &amp;&amp; !widget.loading) await syncHalf(widget);
+    }, true);
+    tool.appendChild(btn);
+  }
+  // 轮询 modelId：首次加载完成自动半身；换装（modelId 变化）后自动半身
+  setInterval(async () =&gt; {
+    addHalfButton();
+    const widget = window.__arachneWidget;
+    if (!widget || widget.loading || !widget.cubism5model || !widget.models) return;
+    if (widget.modelId !== lastModelId) {
+      const first = lastModelId === null;
+      lastModelId = widget.modelId;
+      if (!first &amp;&amp; manualFullFor !== widget.modelId) {
+        halfBody = true;
+        manualFullFor = null;
+      }
+      // 刚加载完的模型本身是全身，手动全身时无需再切换
+      if (!halfBody) appliedKey = widget.modelId + ':' + halfBody;
+    }
+    await syncHalf(widget);
+  }, 500);
 })();
 &lt;/script&gt;</pre>
 </div>
 <div class="card">
-<b>怎么贴</b>
+<h3>怎么贴</h3>
 <ol>
-<li>普通静态站 / 博客主题：贴到页脚模板 <code>&lt;/body&gt;</code> 前。</li>
-<li>WordPress：外观 → 主题文件编辑器 → footer.php，或用「页脚代码」类插件。</li>
-<li>Hexo / Hugo：贴到主题的 layout 页脚模板里。</li>
-<li>Alist：设置 → 全局 → 自定义头部。</li>
+<li>点上面「一键复制代码」</li>
+<li>粘贴到你网站页面 <code>&lt;/body&gt;</code> 标签前面（WordPress 主题 footer.php / Hexo、Hugo 主题布局 / AList 自定义内容 body 里都可以）</li>
+<li>保存、刷新，右下角出现看板娘就成功了</li>
 </ol>
-<b>包含什么</b>
+</div>
+<div class="card">
+<h3>包含什么</h3>
 <ul>
-<li>7 套服装（战衣 / 女仆 / 日常 / 旗袍 / 和服 / 晚礼服 / 运动装），工具栏按钮切换</li>
-<li>1000+ 条人设台词、拖动、一言、拍照、关闭后召唤按钮</li>
-<li>不含 Alist 版的表情按钮、半身切换和默认半身——那是站长自留的增强版</li>
+<li>7 套服装可换：战衣 / 女仆 / 日常 / 旗袍 / 和服 / 晚礼服 / 运动装，台词 1010 条</li>
+<li>默认半身显示；换装后自动半身；工具栏的半身按钮可切回全身（手动切全身后不会被自动覆盖，下次换装再自动半身）</li>
+<li>工具栏：一言、打飞机、换装、拍照、关于、关闭；可以拖动</li>
+<li>版本已钉死（live2d-widgets@1.0.1、Arachne@327b852 / @6c42257），上游更新不会突然改变你的页面</li>
+<li>首次加载约 12 MB（模型贴图），之后走缓存</li>
 </ul>
-<p class="note">首次加载要拉模型文件（每套约 12MB），慢几秒正常，之后有 CDN 缓存。代码里的版本号是固定版，不会因为模型更新突然变样；想跟新版就换新代码。</p>
+<p class="note">不含 Alist 版的表情按钮——那是站长自留的增强版；半身切换与默认半身已与 Alist @6c42257 配置一致。</p>
 </div>
 </div>
 <script>
-document.getElementById('copyBtn').onclick = async function() {
+document.getElementById('copyBtn').addEventListener('click', async function () {
   const text = document.getElementById('code').textContent;
-  try { await navigator.clipboard.writeText(text); this.textContent = '已复制 ✓'; }
-  catch(e) {
-    const r = document.createRange(); r.selectNodeContents(document.getElementById('code'));
-    const s = getSelection(); s.removeAllRanges(); s.addRange(r);
-    document.execCommand('copy'); this.textContent = '已复制 ✓';
+  try {
+    await navigator.clipboard.writeText(text);
+    this.textContent = '已复制 ✓ 去贴到 </body> 前面吧';
+  } catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+    this.textContent = '已复制 ✓ 去贴到 </body> 前面吧';
   }
-  setTimeout(() => this.textContent = '一键复制代码', 2000);
-};
+  setTimeout(() =&gt; { this.textContent = '一键复制代码'; }, 3000);
+});
 </script>
-<!-- Arachne 看板娘 -->
+<!-- Arachne 看板娘（默认半身，工具栏可切全身） -->
 <style>#waifu-tips{font-family:system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif}</style>
 <script>
 function loadExternalResource(url, type) {
@@ -128,6 +194,63 @@ function loadExternalResource(url, type) {
     drag: true,
     logLevel: 'warn'
   });
+
+  // 半身（同 Alist @6c42257 配置）：默认半身，换装后自动半身，
+  // 工具栏半身按钮可切回全身；手动切到全身后轮询不会覆盖，直到下次换装。
+  let halfBody = true;
+  let manualFullFor = null; // 手动切全身时对应的 modelId
+  let lastModelId = null;
+  let appliedKey = null;    // 已应用的 modelId + 半身/全身状态
+  let applying = false;
+  const halfPath = p => p.replace(/\.model3\.json$/, '-half.model3.json');
+  async function syncHalf(widget) {
+    const key = widget.modelId + ':' + halfBody;
+    if (key === appliedKey || applying) return;
+    const model = widget.models && widget.models[widget.modelId];
+    const full = model && (Array.isArray(model.paths) ? model.paths[0] : model.paths);
+    if (!full) return;
+    appliedKey = key;
+    applying = true;
+    try {
+      await widget.cubism5model.changeModel(halfBody ? halfPath(full) : full);
+    } catch (e) {
+      console.warn('Arachne 半身切换失败', e);
+    }
+    applying = false;
+  }
+  function addHalfButton() {
+    const tool = document.getElementById('waifu-tool');
+    if (!tool || document.getElementById('waifu-tool-half')) return;
+    const btn = document.createElement('span');
+    btn.id = 'waifu-tool-half';
+    btn.title = '半身 / 全身';
+    btn.innerHTML = '<img src="https://fastly.jsdelivr.net/gh/uymmer/Arachne@6c42257/bust-icon.png" alt="半身" style="width:24px;height:24px;object-fit:contain;vertical-align:middle">';
+    // 捕获阶段先同步手动状态，避免轮询把手动全身覆盖回半身
+    btn.addEventListener('click', async () => {
+      halfBody = !halfBody;
+      const widget = window.__arachneWidget;
+      manualFullFor = halfBody ? null : (widget ? widget.modelId : null);
+      if (widget && !widget.loading) await syncHalf(widget);
+    }, true);
+    tool.appendChild(btn);
+  }
+  // 轮询 modelId：首次加载完成自动半身；换装（modelId 变化）后自动半身
+  setInterval(async () => {
+    addHalfButton();
+    const widget = window.__arachneWidget;
+    if (!widget || widget.loading || !widget.cubism5model || !widget.models) return;
+    if (widget.modelId !== lastModelId) {
+      const first = lastModelId === null;
+      lastModelId = widget.modelId;
+      if (!first && manualFullFor !== widget.modelId) {
+        halfBody = true;
+        manualFullFor = null;
+      }
+      // 刚加载完的模型本身是全身，手动全身时无需再切换
+      if (!halfBody) appliedKey = widget.modelId + ':' + halfBody;
+    }
+    await syncHalf(widget);
+  }, 500);
 })();
 </script>
 </body>
