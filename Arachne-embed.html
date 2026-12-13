@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arachne 看板娘 · 嵌入你的网站</title>
+<style>
+body{margin:0;font-family:system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;background:radial-gradient(1200px 700px at 80% -10%,#3b1d5e,#150a26 60%);color:#f2ecff;min-height:100vh}
+.wrap{max-width:860px;margin:0 auto;padding:48px 20px 80px}
+h1{font-size:30px;margin:0 0 8px}
+.sub{color:#c9b8ec;margin:0 0 28px;line-height:1.7}
+.card{background:rgba(255,255,255,.06);border:1px solid rgba(200,170,255,.25);border-radius:14px;padding:20px;margin-bottom:20px}
+pre{background:#0d0618;border-radius:10px;padding:16px;overflow:auto;font-size:13px;line-height:1.6;color:#e6dcff;max-height:420px}
+button{background:#8b5cf6;color:#fff;border:0;border-radius:10px;padding:12px 26px;font-size:16px;cursor:pointer}
+button:active{transform:scale(.98)}
+ol,ul{line-height:1.9;color:#e6dcff;padding-left:22px}
+code{background:rgba(255,255,255,.12);padding:1px 6px;border-radius:5px}
+.note{color:#b7a6dd;font-size:14px;line-height:1.8}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>🕷️ Arachne 看板娘</h1>
+<p class="sub">把下面这段代码贴到你网站的 <code>&lt;/body&gt;</code> 前面，右下角就会出现 Arachne。模型和台词都走 CDN，不用下载任何文件。这个页面本身就装了她，右下角就是效果。</p>
+<div class="card">
+<button id="copyBtn">一键复制代码</button>
+<pre id="code">&lt;!-- Arachne 看板娘 --&gt;
+&lt;style&gt;#waifu-tips{font-family:system-ui,-apple-system,&#x27;PingFang SC&#x27;,&#x27;Microsoft YaHei&#x27;,sans-serif}&lt;/style&gt;
+&lt;script&gt;
+function loadExternalResource(url, type) {
+  return new Promise((resolve, reject) =&gt; {
+    let tag;
+    if (type === &#x27;css&#x27;) {
+      tag = document.createElement(&#x27;link&#x27;);
+      tag.rel = &#x27;stylesheet&#x27;;
+      tag.href = url;
+    } else if (type === &#x27;js&#x27;) {
+      tag = document.createElement(&#x27;script&#x27;);
+      tag.type = &#x27;module&#x27;;
+      tag.src = url;
+    }
+    if (tag) {
+      tag.onload = () =&gt; resolve(url);
+      tag.onerror = () =&gt; reject(url);
+      document.head.appendChild(tag);
+    }
+  });
+}
+(async () =&gt; {
+  const live2d_path = &#x27;https://fastly.jsdelivr.net/npm/live2d-widgets@1.0.1/dist/&#x27;;
+  await Promise.all([
+    loadExternalResource(live2d_path + &#x27;waifu.css&#x27;, &#x27;css&#x27;),
+    loadExternalResource(&#x27;https://fastly.jsdelivr.net/gh/uymmer/Arachne@327b852/waifu-tips.js&#x27;, &#x27;js&#x27;)
+  ]);
+  initWidget({
+    waifuPath: &#x27;https://fastly.jsdelivr.net/gh/uymmer/Arachne@6c42257/waifu-tips.json&#x27;,
+    cubism2Path: live2d_path + &#x27;live2d.min.js&#x27;,
+    cubism5Path: &#x27;https://cubism.live2d.com/sdk-web/cubismcore/live2dcubismcore.min.js&#x27;,
+    tools: [&#x27;hitokoto&#x27;, &#x27;asteroids&#x27;, &#x27;switch-model&#x27;, &#x27;photo&#x27;, &#x27;info&#x27;, &#x27;quit&#x27;],
+    drag: true,
+    logLevel: &#x27;warn&#x27;
+  });
+})();
+&lt;/script&gt;</pre>
+</div>
+<div class="card">
+<b>怎么贴</b>
+<ol>
+<li>普通静态站 / 博客主题：贴到页脚模板 <code>&lt;/body&gt;</code> 前。</li>
+<li>WordPress：外观 → 主题文件编辑器 → footer.php，或用「页脚代码」类插件。</li>
+<li>Hexo / Hugo：贴到主题的 layout 页脚模板里。</li>
+<li>Alist：设置 → 全局 → 自定义头部。</li>
+</ol>
+<b>包含什么</b>
+<ul>
+<li>7 套服装（战衣 / 女仆 / 日常 / 旗袍 / 和服 / 晚礼服 / 运动装），工具栏按钮切换</li>
+<li>1000+ 条人设台词、拖动、一言、拍照、关闭后召唤按钮</li>
+<li>不含 Alist 版的表情按钮、半身切换和默认半身——那是站长自留的增强版</li>
+</ul>
+<p class="note">首次加载要拉模型文件（每套约 12MB），慢几秒正常，之后有 CDN 缓存。代码里的版本号是固定版，不会因为模型更新突然变样；想跟新版就换新代码。</p>
+</div>
+</div>
+<script>
+document.getElementById('copyBtn').onclick = async function() {
+  const text = document.getElementById('code').textContent;
+  try { await navigator.clipboard.writeText(text); this.textContent = '已复制 ✓'; }
+  catch(e) {
+    const r = document.createRange(); r.selectNodeContents(document.getElementById('code'));
+    const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    document.execCommand('copy'); this.textContent = '已复制 ✓';
+  }
+  setTimeout(() => this.textContent = '一键复制代码', 2000);
+};
+</script>
+<!-- Arachne 看板娘 -->
+<style>#waifu-tips{font-family:system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif}</style>
+<script>
+function loadExternalResource(url, type) {
+  return new Promise((resolve, reject) => {
+    let tag;
+    if (type === 'css') {
+      tag = document.createElement('link');
+      tag.rel = 'stylesheet';
+      tag.href = url;
+    } else if (type === 'js') {
+      tag = document.createElement('script');
+      tag.type = 'module';
+      tag.src = url;
+    }
+    if (tag) {
+      tag.onload = () => resolve(url);
+      tag.onerror = () => reject(url);
+      document.head.appendChild(tag);
+    }
+  });
+}
+(async () => {
+  const live2d_path = 'https://fastly.jsdelivr.net/npm/live2d-widgets@1.0.1/dist/';
+  await Promise.all([
+    loadExternalResource(live2d_path + 'waifu.css', 'css'),
+    loadExternalResource('https://fastly.jsdelivr.net/gh/uymmer/Arachne@327b852/waifu-tips.js', 'js')
+  ]);
+  initWidget({
+    waifuPath: 'https://fastly.jsdelivr.net/gh/uymmer/Arachne@6c42257/waifu-tips.json',
+    cubism2Path: live2d_path + 'live2d.min.js',
+    cubism5Path: 'https://cubism.live2d.com/sdk-web/cubismcore/live2dcubismcore.min.js',
+    tools: ['hitokoto', 'asteroids', 'switch-model', 'photo', 'info', 'quit'],
+    drag: true,
+    logLevel: 'warn'
+  });
+})();
+</script>
+</body>
+</html>
