@@ -47,13 +47,13 @@ function loadExternalResource(url, type) {
   });
 }
 (async () =&gt; {
-  const live2d_path = 'https://fastly.jsdelivr.net/npm/live2d-widgets@1.0.1/dist/';
+  const live2d_path = 'https://cdn.jsdmirror.com/npm/live2d-widgets@1.0.1/dist/';
   await Promise.all([
     loadExternalResource(live2d_path + 'waifu.css', 'css'),
-    loadExternalResource('https://fastly.jsdelivr.net/gh/uymmer/Arachne@327b852/waifu-tips.js', 'js')
+    loadExternalResource('https://cdn.jsdmirror.com/gh/uymmer/Arachne@327b852/waifu-tips.js', 'js')
   ]);
   initWidget({
-    waifuPath: 'https://fastly.jsdelivr.net/gh/uymmer/Arachne@6c42257/waifu-tips.json',
+    waifuPath: 'https://cdn.jsdmirror.com/gh/uymmer/Arachne@b224241/waifu-tips.json',
     cubism2Path: live2d_path + 'live2d.min.js',
     cubism5Path: 'https://cubism.live2d.com/sdk-web/cubismcore/live2dcubismcore.min.js',
     tools: ['hitokoto', 'asteroids', 'switch-model', 'photo', 'info', 'quit'],
@@ -61,7 +61,7 @@ function loadExternalResource(url, type) {
     logLevel: 'warn'
   });
 
-  // 半身（同 Alist @6c42257 配置）：默认半身，换装后自动半身，
+  // 半身（同 Alist @b224241 配置）：默认半身，换装后自动半身，
   // 工具栏半身按钮可切回全身；手动切到全身后轮询不会覆盖，直到下次换装。
   let halfBody = true;
   let manualFullFor = null; // 手动切全身时对应的 modelId
@@ -90,7 +90,7 @@ function loadExternalResource(url, type) {
     const btn = document.createElement('span');
     btn.id = 'waifu-tool-half';
     btn.title = '半身 / 全身';
-    btn.innerHTML = '&lt;img src="https://fastly.jsdelivr.net/gh/uymmer/Arachne@6c42257/bust-icon.png" alt="半身" style="width:24px;height:24px;object-fit:contain;vertical-align:middle"&gt;';
+    btn.textContent = '半'; btn.style.cssText = 'font-size:18px;font-weight:700;line-height:24px;text-align:center;';
     // 捕获阶段先同步手动状态，避免轮询把手动全身覆盖回半身
     btn.addEventListener('click', async () =&gt; {
       halfBody = !halfBody;
@@ -135,7 +135,7 @@ function loadExternalResource(url, type) {
 <li>7 套服装（战衣 / 女仆 / 日常 / 旗袍 / 和服 / 晚礼服 / 运动装），工具栏按钮切换，换装后自动半身</li>
 <li>默认半身显示，工具栏半身按钮可切回全身（手动切全身后不会被自动覆盖，下次换装再自动半身）</li>
 <li>1000+ 条人设台词、拖动、一言、拍照、关闭后召唤按钮</li>
-<li>不含 Alist 版的表情按钮——那是站长自留的增强版；半身切换与默认半身已与 Alist @6c42257 配置一致</li>
+<li>不含 Alist 版的表情按钮——那是站长自留的增强版；半身切换与默认半身已与 Alist @b224241 配置一致</li>
 </ul>
 <p class="note">首次加载要拉模型文件（每套约 12MB），慢几秒正常，之后有 CDN 缓存。代码里的版本号是固定版，不会因为模型更新突然变样；想跟新版就换新代码。</p>
 </div>
@@ -181,13 +181,13 @@ function loadExternalResource(url, type) {
   });
 }
 (async () => {
-  const live2d_path = 'https://fastly.jsdelivr.net/npm/live2d-widgets@1.0.1/dist/';
+  const live2d_path = 'https://cdn.jsdmirror.com/npm/live2d-widgets@1.0.1/dist/';
   await Promise.all([
     loadExternalResource(live2d_path + 'waifu.css', 'css'),
-    loadExternalResource('https://fastly.jsdelivr.net/gh/uymmer/Arachne@327b852/waifu-tips.js', 'js')
+    loadExternalResource('https://cdn.jsdmirror.com/gh/uymmer/Arachne@327b852/waifu-tips.js', 'js')
   ]);
   initWidget({
-    waifuPath: 'https://fastly.jsdelivr.net/gh/uymmer/Arachne@6c42257/waifu-tips.json',
+    waifuPath: 'https://cdn.jsdmirror.com/gh/uymmer/Arachne@b224241/waifu-tips.json',
     cubism2Path: live2d_path + 'live2d.min.js',
     cubism5Path: 'https://cubism.live2d.com/sdk-web/cubismcore/live2dcubismcore.min.js',
     tools: ['hitokoto', 'asteroids', 'switch-model', 'photo', 'info', 'quit'],
@@ -195,7 +195,7 @@ function loadExternalResource(url, type) {
     logLevel: 'warn'
   });
 
-  // 半身（同 Alist @6c42257 配置）：默认半身，换装后自动半身，
+  // 半身（同 Alist @b224241 配置）：默认半身，换装后自动半身，
   // 工具栏半身按钮可切回全身；手动切到全身后轮询不会覆盖，直到下次换装。
   let halfBody = true;
   let manualFullFor = null; // 手动切全身时对应的 modelId
@@ -224,7 +224,7 @@ function loadExternalResource(url, type) {
     const btn = document.createElement('span');
     btn.id = 'waifu-tool-half';
     btn.title = '半身 / 全身';
-    btn.innerHTML = '<img src="https://fastly.jsdelivr.net/gh/uymmer/Arachne@6c42257/bust-icon.png" alt="半身" style="width:24px;height:24px;object-fit:contain;vertical-align:middle">';
+    btn.textContent = '半'; btn.style.cssText = 'font-size:18px;font-weight:700;line-height:24px;text-align:center;';
     // 捕获阶段先同步手动状态，避免轮询把手动全身覆盖回半身
     btn.addEventListener('click', async () => {
       halfBody = !halfBody;
