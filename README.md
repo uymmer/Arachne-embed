@@ -40,13 +40,13 @@ function loadExternalResource(url, type) {
   });
 }
 (async () => {
-  const live2d_path = 'https://fastly.jsdelivr.net/npm/live2d-widgets@1.0.1/dist/';
+  const live2d_path = 'https://cdn.jsdmirror.com/npm/live2d-widgets@1.0.1/dist/';
   await Promise.all([
     loadExternalResource(live2d_path + 'waifu.css', 'css'),
-    loadExternalResource('https://fastly.jsdelivr.net/gh/uymmer/Arachne@327b852/waifu-tips.js', 'js')
+    loadExternalResource('https://cdn.jsdmirror.com/gh/uymmer/Arachne@327b852/waifu-tips.js', 'js')
   ]);
   initWidget({
-    waifuPath: 'https://fastly.jsdelivr.net/gh/uymmer/Arachne@6c42257/waifu-tips.json',
+    waifuPath: 'https://cdn.jsdmirror.com/gh/uymmer/Arachne@b224241/waifu-tips.json',
     cubism2Path: live2d_path + 'live2d.min.js',
     cubism5Path: 'https://cubism.live2d.com/sdk-web/cubismcore/live2dcubismcore.min.js',
     tools: ['hitokoto', 'asteroids', 'switch-model', 'photo', 'info', 'quit'],
@@ -54,7 +54,7 @@ function loadExternalResource(url, type) {
     logLevel: 'warn'
   });
 
-  // 半身（同 Alist @6c42257 配置）：默认半身，换装后自动半身，
+  // 半身（同 Alist @b224241 配置）：默认半身，换装后自动半身，
   // 工具栏半身按钮可切回全身；手动切到全身后轮询不会覆盖，直到下次换装。
   let halfBody = true;
   let manualFullFor = null; // 手动切全身时对应的 modelId
@@ -83,7 +83,7 @@ function loadExternalResource(url, type) {
     const btn = document.createElement('span');
     btn.id = 'waifu-tool-half';
     btn.title = '半身 / 全身';
-    btn.innerHTML = '<img src="https://fastly.jsdelivr.net/gh/uymmer/Arachne@6c42257/bust-icon.png" alt="半身" style="width:24px;height:24px;object-fit:contain;vertical-align:middle">';
+    btn.textContent = '半'; btn.style.cssText = 'font-size:18px;font-weight:700;line-height:24px;text-align:center;';
     // 捕获阶段先同步手动状态，避免轮询把手动全身覆盖回半身
     btn.addEventListener('click', async () => {
       halfBody = !halfBody;
@@ -116,12 +116,12 @@ function loadExternalResource(url, type) {
 
 ## 说明
 
-- **免部署、免改代码**：模型、提示文案与样式都从 jsDelivr CDN 加载，贴上即用，无需在自己的服务器上放任何文件。7 套服装可换（战衣 / 女仆 / 日常 / 旗袍 / 和服 / 晚礼服 / 运动装），台词 1010 条。
-- **半身（同 Alist @6c42257 配置）**：默认半身显示；换装后自动半身；工具栏的半身按钮（图标 `bust-icon.png` @6c42257）可切回全身，手动切全身后不会被自动覆盖，下次换装再自动半身。实现方式是轮询 widget 的 `modelId`，模型加载完成后自动 `changeModel` 到对应的 `-half.model3.json` 路径。
+- **免部署、免改代码**：模型、提示文案与样式都从 cdn.jsdmirror.com 国内 CDN 加载，贴上即用，无需在自己的服务器上放任何文件。7 套服装可换（战衣 / 女仆 / 日常 / 旗袍 / 和服 / 晚礼服 / 运动装），台词 1010 条。
+- **半身（同 Alist @b224241 配置）**：默认半身显示；换装后自动半身；工具栏的半身按钮（文字“半”）可切回全身，手动切全身后不会被自动覆盖，下次换装再自动半身。实现方式是轮询 widget 的 `modelId`，模型加载完成后自动 `changeModel` 到对应的 `-half.model3.json` 路径。
 - **工具栏**：每日一句、打飞机小游戏、换装、拍照、关于、关闭，外加代码追加的半身按钮；`drag: true` 表示看板娘可拖动。
-- **版本已钉死**：`live2d-widgets@1.0.1`、`uymmer/Arachne@327b852`（waifu-tips.js）、`uymmer/Arachne@6c42257`（waifu-tips.json 与半身图标）。上游更新不会突然改变已嵌入的页面；如需升级，改代码里的版本号 / 提交号即可。
+- **版本已钉死**：`live2d-widgets@1.0.1`、`uymmer/Arachne@327b852`（waifu-tips.js）、`uymmer/Arachne@b224241`（waifu-tips.json）。上游更新不会突然改变已嵌入的页面；如需升级，改代码里的版本号 / 提交号即可。
 - **首次加载约 12 MB**（模型与贴图），之后走浏览器与 CDN 缓存。
-- **不含 Alist 版表情按钮**：那是站长自留的增强版；半身切换与默认半身已与 Alist @6c42257 配置一致。Arachne 仓库：<https://github.com/uymmer/Arachne>
+- **不含 Alist 版表情按钮**：那是站长自留的增强版；半身切换与默认半身已与 Alist @b224241 配置一致。Arachne 仓库：<https://github.com/uymmer/Arachne>
 - 代码开头的 `<style>` 把提示气泡字体设为系统字体（`#waifu-tips` 的 `font-family`），可按需调整或删除。
 
 ## 本仓库文件
