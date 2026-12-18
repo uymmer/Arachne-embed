@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Arachne 看板娘演示</title>
+<title>Arachne 最新修复版演示</title>
 <style>html,body{margin:0;min-height:100%;background:linear-gradient(160deg,#241b3a,#4b2a6b 55%,#171126);color:#fff;font-family:system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif}main{padding:72px 20px}h1{font-size:22px}p{opacity:.85;line-height:1.7}</style>
 </head>
 <body>
-<main><h1>Arachne 看板娘演示</h1><p>人物在右下角，默认半身。点工具栏「半」可切全身。</p></main>
+<main><h1>Arachne 最新修复版演示</h1><p>最新修复版（hairfill-fix3，7 套）人物在右下角，默认半身，点工具栏换装/「半」切全身。Alist 正式版未换。</p></main>
 
 <script>
 (function(){
@@ -20,7 +20,7 @@
   var t0=Date.now();
   var iv=setInterval(function(){
     var w=window.__arachneWidget, sec=Math.round((Date.now()-t0)/1000);
-    if(window.__arachneModel&&w&&!w.loading){
+    if(window.__arachneModel&&window.__arachneModel._state===22&&w&&!w.loading){
       window.__arachneStatus('Arachne 已加载 ✓');
       clearInterval(iv);setTimeout(function(){el.style.display='none';},4000);return;
     }
@@ -81,36 +81,19 @@
       loadExternalResource('https://cdn.jsdmirror.com/gh/uymmer/Arachne@327b852/waifu-tips.js', 'js')
     ]);
     initWidget({
-      waifuPath: 'https://cdn.jsdmirror.com/gh/uymmer/Arachne@b224241/waifu-tips.json',
+      waifuPath: 'https://cdn.jsdmirror.com/gh/uymmer/Arachne-embed@demo/waifu-tips.json',
       cubism2Path: live2d_path + 'live2d.min.js',
       cubism5Path: 'https://cubism.live2d.com/sdk-web/cubismcore/live2dcubismcore.min.js',
       tools: ['hitokoto', 'asteroids', 'switch-model', 'photo', 'info', 'quit'],
       drag: true,
       logLevel: 'warn'
     });
-    // 半身（同 Alist @6c42257 配置）：默认半身，换装后自动半身，工具栏半身按钮可切回全身
+    // 半身修复：配置 paths 直接指向 -half.model3.json，首次加载/换装都不再 changeModel 二次切换，
+    // 避免手机下载慢时模型未就绪就切换触发 getDrawableIndex null 报错。
+    // 「半」按钮手动切换也必须等模型 CompleteSetup(_state===22) 后才允许。
     let halfBody = true;
-    let manualFullFor = null;
     let lastModelId = null;
-    let appliedKey = null;
-    let applying = false;
-    let halfReadyAt = 0; // 模型刚开始加载时不要立刻切半身，等它先站稳（Alist 版等 __arachneModel 出现 + 换装后延时 3 秒）
-    const halfPath = p => p.replace(/\.model3\.json$/, '-half.model3.json');
-    async function syncHalf(widget) {
-      const key = widget.modelId + ':' + halfBody;
-      if (key === appliedKey || applying) return;
-      const model = widget.models && widget.models[widget.modelId];
-      const full = model && (Array.isArray(model.paths) ? model.paths[0] : model.paths);
-      if (!full) return;
-      appliedKey = key;
-      applying = true;
-      try {
-        await widget.cubism5model.changeModel(halfBody ? halfPath(full) : full);
-      } catch (e) {
-        console.warn('Arachne 半身切换失败', e);
-      }
-      applying = false;
-    }
+    const modelReady = () => !!(window.__arachneModel && window.__arachneModel._state === 22);
     function addHalfButton() {
       const tool = document.getElementById('waifu-tool');
       if (!tool || document.getElementById('waifu-tool-half')) return;
@@ -119,30 +102,36 @@
       btn.title = '半身 / 全身';
       btn.textContent = '半';
       btn.style.cssText = 'font-size:16px;line-height:24px;cursor:pointer';
-      btn.addEventListener('click', async () => {
-        halfBody = !halfBody;
+      btn.addEventListener('click', () => {
         const widget = window.__arachneWidget;
-        manualFullFor = halfBody ? null : (widget ? widget.modelId : null);
-        if (widget && !widget.loading) await syncHalf(widget);
+        if (!widget || widget.loading || !modelReady()) {
+          if (window.__arachneStatus) window.__arachneStatus('模型还没加载完，等人物出来再切半身/全身');
+          return;
+        }
+        const model = widget.models && widget.models[widget.modelId];
+        const half = model && (Array.isArray(model.paths) ? model.paths[0] : model.paths);
+        if (!half) return;
+        halfBody = !halfBody;
+        const target = halfBody ? half : half.replace(/-half\.model3\.json$/, '.model3.json');
+        try { widget.cubism5model.changeModel(target); } catch (e) { console.warn('Arachne 半身切换失败', e); }
       }, true);
       tool.appendChild(btn);
+      // 换装同样等就绪，未就绪点击拦截，避免加载中途 releaseAllModel 报错
+      const sw = document.getElementById('waifu-tool-switch-model');
+      if (sw && !sw.__arachneGuard) {
+        sw.__arachneGuard = true;
+        sw.addEventListener('click', e => {
+          if (!modelReady()) {
+            e.stopImmediatePropagation(); e.preventDefault();
+            if (window.__arachneStatus) window.__arachneStatus('模型还没加载完，等人物出来再换装');
+          }
+        }, true);
+      }
     }
-    setInterval(async () => {
+    setInterval(() => {
       addHalfButton();
       const widget = window.__arachneWidget;
-      if (!widget || widget.loading || !widget.cubism5model || !widget.models || !window.__arachneModel) return;
-      if (widget.modelId !== lastModelId) {
-        const first = lastModelId === null;
-        lastModelId = widget.modelId;
-        halfReadyAt = Date.now() + 3000;
-        if (!first && manualFullFor !== widget.modelId) {
-          halfBody = true;
-          manualFullFor = null;
-        }
-        if (!halfBody) appliedKey = widget.modelId + ':' + halfBody;
-      }
-      if (Date.now() < halfReadyAt) return;
-      await syncHalf(widget);
+      if (widget && widget.modelId !== lastModelId) { lastModelId = widget.modelId; halfBody = true; }
     }, 500);
   })();
 })();
