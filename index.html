@@ -1,7 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Arachne 看板娘演示</title>
+<style>html,body{margin:0;min-height:100%;background:linear-gradient(160deg,#241b3a,#4b2a6b 55%,#171126);color:#fff;font-family:system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif}main{padding:72px 20px}h1{font-size:22px}p{opacity:.85;line-height:1.7}</style>
+</head>
+<body>
+<main><h1>Arachne 看板娘演示</h1><p>人物在右下角，默认半身。点工具栏「半」可切全身。</p></main>
+
+<script>
+(function(){
+  var el=document.createElement('div');el.id='arachne-status';el.textContent='Arachne 加载中：页面已打开…';
+  document.addEventListener('DOMContentLoaded',function(){document.body.appendChild(el);});
+  if(document.body)document.body.appendChild(el);
+  window.__arachneStatus=function(t){el.style.display='block';el.textContent=t;};
+  window.addEventListener('error',function(e){window.__arachneStatus('加载出错：'+(e.message||e.type)+'（截图发我）');},true);
+  window.addEventListener('unhandledrejection',function(e){window.__arachneStatus('加载出错：'+((e.reason&&e.reason.message)||e.reason||'未知')+'（截图发我）');});
+  var t0=Date.now();
+  var iv=setInterval(function(){
+    var w=window.__arachneWidget, sec=Math.round((Date.now()-t0)/1000);
+    if(window.__arachneModel&&w&&!w.loading){
+      window.__arachneStatus('Arachne 已加载 ✓');
+      clearInterval(iv);setTimeout(function(){el.style.display='none';},4000);return;
+    }
+    if(sec>60){window.__arachneStatus('60 秒还没出来：'+(w?('widget 已启动，loading='+!!w.loading):'widget 未启动')+'，model='+(!!window.__arachneModel)+'（截图发我）');clearInterval(iv);return;}
+    window.__arachneStatus('Arachne 加载中… '+sec+' 秒'+(w?'（模型下载中，约 13MB）':'（脚本加载中）'));
+  },1000);
+})();
+</script>
 <!-- Arachne 看板娘（默认半身，工具栏可切全身） -->
 <style>
 #waifu-tips{font-family:system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif}
-#waifu.waifu-active{left:auto;right:0;z-index:9999;transform:none !important}
+#waifu.waifu-active{left:auto;right:0;bottom:0;z-index:9999;transform:none !important}
 #live2d{width:360px !important;height:360px !important}
 #waifu.waifu-hidden{display:block !important;visibility:hidden !important}
 #waifu-toggle{left:auto !important;right:0;margin-left:0 !important;margin-right:-200px;bottom:24px !important;width:auto !important;writing-mode:horizontal-tb !important;padding:10px 14px !important;font-size:14px !important;border-radius:20px 0 0 20px !important}
@@ -12,6 +43,7 @@
 #waifu-tool{right:auto !important;left:-10px}
 @media (hover:none){#waifu-tool{opacity:1 !important}}
 @media (max-width:600px){#live2d{width:240px !important;height:240px !important}}
+#arachne-status{position:fixed;left:12px;top:12px;z-index:10000;background:rgba(20,16,40,.88);color:#fff;font:14px/1.6 system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;padding:10px 14px;border-radius:12px;max-width:82vw}
 </style>
 <script>
 (function(){
@@ -115,3 +147,6 @@
   })();
 })();
 </script>
+
+</body>
+</html>
