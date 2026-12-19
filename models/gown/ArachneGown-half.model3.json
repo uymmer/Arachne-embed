@@ -1,9 +1,9 @@
 {
  "Version": 3,
  "FileReferences": {
-  "Moc": "ArachneGown.moc3?v=v30fix1",
+  "Moc": "ArachneGown.moc3?v=lively1",
   "Textures": [
-   "ArachneGown.4096/texture_00.png?v=v30fix1"
+   "ArachneGown.4096/texture_00.png?v=lively1"
   ]
  },
  "Groups": [
