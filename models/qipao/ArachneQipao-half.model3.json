@@ -1,9 +1,9 @@
 {
  "Version": 3,
  "FileReferences": {
-  "Moc": "ArachneQipao.moc3?v=v30fix1",
+  "Moc": "ArachneQipao.moc3?v=lively1",
   "Textures": [
-   "ArachneQipao.2048/texture_00.png?v=v30fix1"
+   "ArachneQipao.2048/texture_00.png?v=lively1"
   ]
  },
  "Groups": [
