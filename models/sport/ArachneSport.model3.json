@@ -1,9 +1,9 @@
 {
  "Version": 3,
  "FileReferences": {
-  "Moc": "ArachneSport.moc3?v=lively1",
+  "Moc": "ArachneSport.moc3?v=hairfix1",
   "Textures": [
-   "ArachneSport.2048/texture_00.png?v=lively1"
+   "ArachneSport.2048/texture_00.png?v=hairfix1"
   ]
  },
  "Groups": [
