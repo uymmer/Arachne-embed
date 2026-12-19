@@ -155,7 +155,7 @@
     ]);
     try{localStorage.removeItem('modelId');localStorage.removeItem('modelTexturesId');localStorage.removeItem('waifu-disabled');}catch(e){}
     initWidget({
-      waifuPath: 'https://cdn.jsdmirror.com/gh/uymmer/Arachne-embed@demo/waifu-tips.json?v=lively1',
+      waifuPath: 'https://cdn.jsdmirror.com/gh/uymmer/Arachne-embed@demo/waifu-tips.json?v=hairfix1',
       cubism2Path: live2d_path + 'live2d.min.js',
       cubism5Path: 'https://cubism.live2d.com/sdk-web/cubismcore/live2dcubismcore.min.js',
       tools: ['hitokoto', 'asteroids', 'switch-model', 'photo', 'info', 'quit'],
@@ -295,7 +295,7 @@
     // 发丝延迟跟随：比身体晚0.12s起摆，衰减更慢，左右发相位错开
     var ht=Math.max(0,t-0.12),hdecay=Math.exp(-1.9*ht);
     for(var i=0;i<4;i++){
-      vals[21+i]=z.hairAmp*active.gain*hdecay*Math.sin(2*Math.PI*z.hairFreq*ht+active.phase+i*0.7)*(i%2? -active.side:active.side);
+      vals[21+i]=z.hairAmp*0.55*active.gain*hdecay*Math.sin(2*Math.PI*z.hairFreq*ht+active.phase+i*0.15)*active.side; // 四层发同向同相，不再反相双层晃
     }
     // 胸部单独震荡（标准幅度），身体不参与震荡
     if(active.zone==='head'||active.zone==='face'||active.zone==='hair'){
