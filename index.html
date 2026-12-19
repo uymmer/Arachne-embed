@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Arachne v30逐部件修复版演示</title>
+<title>Arachne v30修复版演示（加载修复）</title>
 <style>html,body{margin:0;min-height:100%;background:linear-gradient(160deg,#241b3a,#4b2a6b 55%,#171126);color:#fff;font-family:system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif}main{padding:72px 20px}h1{font-size:22px}p{opacity:.85;line-height:1.7}</style>
 </head>
 <body>
-<main><h1>Arachne v30逐部件修复版演示</h1><p>v30逐部件修复版（对照原版定稿重新切分层，7 套）人物在右下角，默认半身，点工具栏换装/「半」切全身。Alist 正式版未换。</p></main>
+<main><h1>Arachne v30修复版演示（加载修复）</h1><p>v30逐部件修复版（对照原版定稿重新切分层，7 套）人物在右下角，默认半身，点工具栏换装/「半」切全身。Alist 正式版未换。</p></main>
 
 <script>
 (function(){
@@ -17,15 +17,50 @@
   window.__arachneStatus=function(t){el.style.display='block';el.textContent=t;};
   window.addEventListener('error',function(e){window.__arachneStatus('加载出错：'+(e.message||e.type)+'（截图发我）');},true);
   window.addEventListener('unhandledrejection',function(e){window.__arachneStatus('加载出错：'+((e.reason&&e.reason.message)||e.reason||'未知')+'（截图发我）');});
+
+  // 加载修复：模型 CompleteSetup(_state===22) 前，widget 的 document 级
+  // pointerdown/mousemove/mouseout 会调用 hitTest->isHit->_model.getDrawableIndex，
+  // 此时 _model 为 null 直接抛 Uncaught TypeError（手机触摸/滑动必触发）。
+  // 捕获阶段拦下非工具栏事件，就绪后自动放行。
+  window.__arachneReady=function(){return !!(window.__arachneModel&&window.__arachneModel._state===22);};
+  ['pointerdown','mousemove','mouseout','touchstart'].forEach(function(type){
+    document.addEventListener(type,function(e){
+      if(window.__arachneReady())return;
+      // widget 的 hitTest 不看 target，点工具栏也崩；全拦，只 stopPropagation 不 preventDefault，click/滚动不受影响
+      e.stopPropagation();
+    },true);
+  });
+  document.addEventListener('click',function(e){
+    if(window.__arachneReady())return;
+    var t=e.target;
+    if(t&&t.closest&&t.closest('#waifu-tool-switch-model,#waifu-tool-half')){
+      e.stopPropagation();e.preventDefault();
+      if(window.__arachneStatus)window.__arachneStatus('模型还没加载完，等人物出来再换装/切半身');
+    }
+  },true);
   var t0=Date.now();
+  var lastState=-1,lastChange=Date.now(),retries=0;
   var iv=setInterval(function(){
     var w=window.__arachneWidget, sec=Math.round((Date.now()-t0)/1000);
     if(window.__arachneModel&&window.__arachneModel._state===22&&w&&!w.loading){
       window.__arachneStatus('Arachne 已加载 ✓');
       clearInterval(iv);setTimeout(function(){el.style.display='none';},4000);return;
     }
-    if(sec>60){window.__arachneStatus('60 秒还没出来：'+(w?('widget 已启动，loading='+!!w.loading):'widget 未启动')+'，model='+(!!window.__arachneModel)+'（截图发我）');clearInterval(iv);return;}
-    window.__arachneStatus('Arachne 加载中… '+sec+' 秒'+(w?'（模型下载中，约 13MB）':'（脚本加载中）'));
+    var st=window.__arachneModel?window.__arachneModel._state:-1;
+    if(st!==lastState){lastState=st;lastChange=Date.now();}
+    var stuck=Math.round((Date.now()-lastChange)/1000);
+    // 看门狗：moc 已下完却卡在后续链(状态>=3)20秒，或下载阶段卡满60秒，自动重试一次
+    if(w&&w.cubism5model&&retries<2&&((st>=3&&st<22&&stuck>=20)||(st>=0&&st<3&&stuck>=60))){
+      retries++;lastChange=Date.now();
+      try{
+        var p=w.models[w.modelId].paths[0];
+        window.__arachneStatus('加载卡住（状态'+st+'/22），自动重试第'+retries+'次…');
+        w.cubism5model.changeModel(p+(p.indexOf('?')>=0?'&':'?')+'retry='+retries);
+      }catch(e){}
+      return;
+    }
+    if(sec>120){window.__arachneStatus('120 秒还没出来：状态'+st+'/22，widget='+(!!w)+'（截图发我）');clearInterval(iv);return;}
+    window.__arachneStatus('Arachne 加载中… '+sec+' 秒（状态'+(st<0?'未启动':st+'/22')+(st>=0&&st<3?'，模型下载中约19MB，期间别点人物':'')+'）');
   },1000);
 })();
 </script>
@@ -80,8 +115,9 @@
       loadExternalResource(live2d_path + 'waifu.css', 'css'),
       loadExternalResource('https://cdn.jsdmirror.com/gh/uymmer/Arachne@327b852/waifu-tips.js', 'js')
     ]);
+    try{localStorage.removeItem('modelId');localStorage.removeItem('modelTexturesId');localStorage.removeItem('waifu-disabled');}catch(e){}
     initWidget({
-      waifuPath: 'https://cdn.jsdmirror.com/gh/uymmer/Arachne-embed@demo/waifu-tips.json',
+      waifuPath: 'https://cdn.jsdmirror.com/gh/uymmer/Arachne-embed@demo/waifu-tips.json?v=v30fix1',
       cubism2Path: live2d_path + 'live2d.min.js',
       cubism5Path: 'https://cubism.live2d.com/sdk-web/cubismcore/live2dcubismcore.min.js',
       tools: ['hitokoto', 'asteroids', 'switch-model', 'photo', 'info', 'quit'],
