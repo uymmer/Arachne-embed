@@ -1,0 +1,36 @@
+{
+ "Version": 3,
+ "FileReferences": {
+  "Moc": "ArachneMaid.moc3?v=v30fix1",
+  "Textures": [
+   "ArachneMaid.2048/texture_00.png?v=v30fix1"
+  ]
+ },
+ "Groups": [
+  {
+   "Target": "Parameter",
+   "Name": "EyeBlink",
+   "Ids": [
+    "ParamEyeLOpen",
+    "ParamEyeROpen"
+   ]
+  },
+  {
+   "Target": "Parameter",
+   "Name": "LipSync",
+   "Ids": [
+    "ParamMouthOpenY"
+   ]
+  }
+ ],
+ "HitAreas": [
+  {
+   "Name": "Head",
+   "Id": "Face"
+  },
+  {
+   "Name": "Body",
+   "Id": "Body"
+  }
+ ]
+}
