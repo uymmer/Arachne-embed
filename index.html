@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Arachne v30修复版演示（胸部震荡加大+眼睛幅度减小）</title>
+<title>Arachne v30修复版演示（胸部震荡+微弱呼吸）</title>
 <style>html,body{margin:0;min-height:100%;background:linear-gradient(160deg,#241b3a,#4b2a6b 55%,#171126);color:#fff;font-family:system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif}main{padding:72px 20px}h1{font-size:22px}p{opacity:.85;line-height:1.7}</style>
 </head>
 <body>
-<main><h1>Arachne v30修复版演示（胸部震荡加大+眼睛幅度减小）</h1><p>v30逐部件修复版（对照原版定稿重新切分层，7 套）人物在右下角，默认半身，点工具栏换装/「半」切全身，轻点她胸部只有胸部震荡并害羞，眼睛转动幅度已减小，平时有微弱呼吸。Alist 正式版未换。</p></main>
+<main><h1>Arachne v30修复版演示（胸部震荡+微弱呼吸）</h1><p>v30逐部件修复版（对照原版定稿重新切分层，7 套）人物在右下角，默认半身，点工具栏换装/「半」切全身，轻点她胸部只有胸部震荡并害羞，平时有微弱呼吸。Alist 正式版未换。</p></main>
 
 <script>
 (function(){
@@ -155,7 +155,7 @@
     ]);
     try{localStorage.removeItem('modelId');localStorage.removeItem('modelTexturesId');localStorage.removeItem('waifu-disabled');}catch(e){}
     initWidget({
-      waifuPath: 'https://cdn.jsdmirror.com/gh/uymmer/Arachne-embed@demo/waifu-tips.json?v=chest2',
+      waifuPath: 'https://cdn.jsdmirror.com/gh/uymmer/Arachne-embed@demo/waifu-tips.json?v=std1',
       cubism2Path: live2d_path + 'live2d.min.js',
       cubism5Path: 'https://cubism.live2d.com/sdk-web/cubismcore/live2dcubismcore.min.js',
       tools: ['hitokoto', 'asteroids', 'switch-model', 'photo', 'info', 'quit'],
@@ -194,23 +194,22 @@
 </style>
 <script>
 (function(){
-  // 参数下标：0 AngleX 1 AngleY 2 AngleZ 3/4 EyeOpen 5/6 EyeBallX/Y 7/8 BrowY
-  // 眼睛幅度已减小：模型内眼球行程 0.22->0.09 眼宽、眼笑/眉行程减半，下方表情值同步软化
+  // 参数下标：0 AngleX 1 AngleY 2 AngleZ 3/4 EyeOpen 6 EyeBallY 7/8 BrowY
   // 11 MouthOpen 12 MouthForm 14 EyeSmile 15 BodyAngleX 16 BodyAngleZ
   // 17 Breath(SDK自动呼吸,不在此驱动) 18 ChestBounce(胸部专用) 19-22 Sway
   // 胸部震荡只驱动 18：模型内高斯权重只变形胸区顶点，头/臂/腰/腿不动，
   // 不再用 BodyAngle/画布压扁冒充(那是全身震荡，用户已否)。
-  var NEUTRAL={0:0,1:0,2:0,3:1,4:1,5:0,6:0,7:0,8:0,11:0,12:0,14:0,15:0,16:0,18:0,19:0,20:0,21:0,22:0};
+  var NEUTRAL={0:0,1:0,2:0,3:1,4:1,6:0,7:0,8:0,11:0,12:0,14:0,15:0,16:0,18:0,19:0,20:0,21:0,22:0};
   var ZONES={
-    head:{freq:1.6,dur:1.1,vib:25,amp:{2:5,1:2.5},expr:{14:0.45,3:0.75,4:0.75,12:-0.7,7:0.15,8:0.15}},
-    face:{freq:2.0,dur:0.9,vib:20,amp:{0:6,2:2},expr:{11:0.3,7:0.4,8:0.4,3:1,4:1}},
+    head:{freq:1.6,dur:1.1,vib:25,amp:{2:5,1:2.5},expr:{14:0.9,3:0.55,4:0.55,12:-0.7,7:0.3,8:0.3}},
+    face:{freq:2.0,dur:0.9,vib:20,amp:{0:6,2:2},expr:{11:0.45,7:0.8,8:0.8,3:1,4:1}},
     // 胸部：只有胸震 + 害羞(眼弯半闭/视线下垂/低头侧脸/小嘴)，无爱心
-    chest:{freq:2.3,dur:1.8,decay:2.0,vib:45,amp:{18:1.0},
-      expr:{14:0.45,3:0.75,4:0.75,12:-0.6,11:0.15,7:-0.2,8:-0.2,6:-0.15,1:3,0:-2,2:1.2}},
-    waist:{freq:2.2,dur:1.1,vib:35,amp:{15:4.5,16:3,0:3},expr:{14:0.45,3:0.78,4:0.78,12:-0.8,1:6,6:-0.15}},
-    hip:{freq:2.4,dur:1.2,vib:40,amp:{16:4.5,15:3.5,2:2},expr:{11:0.45,7:0.45,8:0.45,3:1,4:1,1:-4}},
-    leg:{freq:1.8,dur:1.0,vib:25,amp:{16:3,15:2},expr:{14:0.35,12:-0.5,3:0.88,4:0.88}},
-    hair:{freq:1.4,dur:1.3,vib:15,amp:{19:1.6,20:1.6,21:1.2,22:1.2,2:2.5},expr:{14:0.3,3:0.85,4:0.85,12:-0.5}}
+    chest:{freq:2.6,dur:1.4,vib:45,amp:{18:1.0},
+      expr:{14:0.85,3:0.55,4:0.55,12:-0.6,11:0.15,7:-0.4,8:-0.4,6:-0.35,1:5,0:-3,2:2}},
+    waist:{freq:2.2,dur:1.1,vib:35,amp:{15:4.5,16:3,0:3},expr:{14:0.85,3:0.6,4:0.6,12:-0.8,1:6,6:-0.4}},
+    hip:{freq:2.4,dur:1.2,vib:40,amp:{16:4.5,15:3.5,2:2},expr:{11:0.7,7:0.9,8:0.9,3:1,4:1,1:-4}},
+    leg:{freq:1.8,dur:1.0,vib:25,amp:{16:3,15:2},expr:{14:0.6,12:-0.5,3:0.8,4:0.8}},
+    hair:{freq:1.4,dur:1.3,vib:15,amp:{19:1.6,20:1.6,21:1.2,22:1.2,2:2.5},expr:{14:0.5,3:0.75,4:0.75,12:-0.5}}
   };
   function zoneAt(x,y,half){
     if(half){
@@ -249,7 +248,7 @@
       try{if(c.saveParameters)c.saveParameters();}catch(e){}
       active=null;return;
     }
-    var decay=Math.exp(-(z.decay||3.2)*t),osc=Math.sin(2*Math.PI*z.freq*t)*decay;
+    var decay=Math.exp(-3.2*t),osc=Math.sin(2*Math.PI*z.freq*t)*decay;
     var env=Math.sin(Math.PI*Math.min(1,t/z.dur));env=env*env;
     var vals={},k;
     for(k in NEUTRAL)vals[k]=NEUTRAL[k];

@@ -4,49 +4,49 @@
    "name": "Arachne",
    "message": "蜘蛛女英雄 Arachne，在此守候～",
    "paths": [
-    "https://cdn.jsdmirror.com/gh/uymmer/Arachne-embed@demo/models/base/Arachne-half.model3.json?v=chest2"
+    "https://cdn.jsdmirror.com/gh/uymmer/Arachne-embed@demo/models/base/Arachne-half.model3.json?v=std1"
    ]
   },
   {
    "name": "女仆 Arachne",
    "message": "女仆 Arachne 为您服务～今天想喝点什么？",
    "paths": [
-    "https://cdn.jsdmirror.com/gh/uymmer/Arachne-embed@demo/models/maid/ArachneMaid-half.model3.json?v=chest2"
+    "https://cdn.jsdmirror.com/gh/uymmer/Arachne-embed@demo/models/maid/ArachneMaid-half.model3.json?v=std1"
    ]
   },
   {
    "name": "日常 Arachne",
    "message": "换上日常装的 Arachne，今天也很可爱吧～",
    "paths": [
-    "https://cdn.jsdmirror.com/gh/uymmer/Arachne-embed@demo/models/casual/Arachne-Casual-half.model3.json?v=chest2"
+    "https://cdn.jsdmirror.com/gh/uymmer/Arachne-embed@demo/models/casual/Arachne-Casual-half.model3.json?v=std1"
    ]
   },
   {
    "name": "旗袍 Arachne",
    "message": "旗袍 Arachne，优雅登场～",
    "paths": [
-    "https://cdn.jsdmirror.com/gh/uymmer/Arachne-embed@demo/models/qipao/ArachneQipao-half.model3.json?v=chest2"
+    "https://cdn.jsdmirror.com/gh/uymmer/Arachne-embed@demo/models/qipao/ArachneQipao-half.model3.json?v=std1"
    ]
   },
   {
    "name": "和服 Arachne",
    "message": "和服 Arachne，静候君来～",
    "paths": [
-    "https://cdn.jsdmirror.com/gh/uymmer/Arachne-embed@demo/models/kimono/ArachneKimono-half.model3.json?v=chest2"
+    "https://cdn.jsdmirror.com/gh/uymmer/Arachne-embed@demo/models/kimono/ArachneKimono-half.model3.json?v=std1"
    ]
   },
   {
    "name": "晚礼服 Arachne",
    "message": "晚礼服 Arachne，今晚的星光为你而亮～",
    "paths": [
-    "https://cdn.jsdmirror.com/gh/uymmer/Arachne-embed@demo/models/gown/ArachneGown-half.model3.json?v=chest2"
+    "https://cdn.jsdmirror.com/gh/uymmer/Arachne-embed@demo/models/gown/ArachneGown-half.model3.json?v=std1"
    ]
   },
   {
    "name": "运动装 Arachne",
    "message": "运动装 Arachne，一起动起来～",
    "paths": [
-    "https://cdn.jsdmirror.com/gh/uymmer/Arachne-embed@demo/models/sport/ArachneSport-half.model3.json?v=chest2"
+    "https://cdn.jsdmirror.com/gh/uymmer/Arachne-embed@demo/models/sport/ArachneSport-half.model3.json?v=std1"
    ]
   }
  ],
