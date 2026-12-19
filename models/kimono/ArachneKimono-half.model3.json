@@ -1,83 +1,10 @@
 {
  "Version": 3,
  "FileReferences": {
-  "Moc": "ArachneKimono.moc3",
+  "Moc": "ArachneKimono.moc3?v=v30fix1",
   "Textures": [
-   "ArachneKimono.4096/texture_00.png"
-  ],
-  "Physics": "ArachneKimono.physics3.json",
-  "DisplayInfo": "ArachneKimono.cdi3.json",
-  "Expressions": [
-   {
-    "Name": "微笑",
-    "File": "exp_smile.exp3.json"
-   },
-   {
-    "Name": "害羞",
-    "File": "exp_shy.exp3.json"
-   },
-   {
-    "Name": "愤怒",
-    "File": "exp_angry.exp3.json"
-   },
-   {
-    "Name": "生气",
-    "File": "exp_furious.exp3.json"
-   },
-   {
-    "Name": "惊讶",
-    "File": "exp_surprised.exp3.json"
-   },
-   {
-    "Name": "委屈",
-    "File": "exp_sad.exp3.json"
-   },
-   {
-    "Name": "诱惑",
-    "File": "exp_seductive.exp3.json"
-   }
-  ],
-  "Motions": {
-   "TapBody": [
-    {
-     "File": "motion_tap_body.motion3.json"
-    }
-   ],
-   "Expression": [
-    {
-     "File": "motion_exp_smile.motion3.json"
-    },
-    {
-     "File": "motion_exp_shy.motion3.json"
-    },
-    {
-     "File": "motion_exp_angry.motion3.json"
-    },
-    {
-     "File": "motion_exp_furious.motion3.json"
-    },
-    {
-     "File": "motion_exp_surprised.motion3.json"
-    },
-    {
-     "File": "motion_exp_sad.motion3.json"
-    },
-    {
-     "File": "motion_exp_seductive.motion3.json"
-    }
-   ],
-   "Idle": [
-    {
-     "File": "motion_idle_breath1.motion3.json"
-    },
-    {
-     "File": "motion_idle_breath2.motion3.json"
-    },
-    {
-     "File": "motion_idle_breath3.motion3.json"
-    }
-   ]
-  }
+   "ArachneKimono.4096/texture_00.png?v=v30fix1"
+  ]
  },
  "Groups": [
   {
