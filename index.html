@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Arachne v30修复版演示（胸部震荡+微弱呼吸）</title>
+<title>Arachne v30修复版演示（灵动触摸+微弱呼吸）</title>
 <style>html,body{margin:0;min-height:100%;background:linear-gradient(160deg,#241b3a,#4b2a6b 55%,#171126);color:#fff;font-family:system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif}main{padding:72px 20px}h1{font-size:22px}p{opacity:.85;line-height:1.7}</style>
 </head>
 <body>
-<main><h1>Arachne v30修复版演示（胸部震荡+微弱呼吸）</h1><p>v30逐部件修复版（对照原版定稿重新切分层，7 套）人物在右下角，默认半身，点工具栏换装/「半」切全身，轻点她胸部只有胸部震荡并害羞，平时有微弱呼吸。Alist 正式版未换。</p></main>
+<main><h1>Arachne v30修复版演示（灵动触摸+微弱呼吸）</h1><p>v30逐部件修复版（对照原版定稿重新切分层，7 套）人物在右下角，默认半身，点工具栏换装/「半」切全身，轻点她会有表情、头、头发、身体联动反应，点胸部双手放胸口+胸部震荡并害羞，平时有微弱呼吸。Alist 正式版未换。</p></main>
 
 <script>
 (function(){
@@ -155,7 +155,7 @@
     ]);
     try{localStorage.removeItem('modelId');localStorage.removeItem('modelTexturesId');localStorage.removeItem('waifu-disabled');}catch(e){}
     initWidget({
-      waifuPath: 'https://cdn.jsdmirror.com/gh/uymmer/Arachne-embed@demo/waifu-tips.json?v=std1',
+      waifuPath: 'https://cdn.jsdmirror.com/gh/uymmer/Arachne-embed@demo/waifu-tips.json?v=lively1',
       cubism2Path: live2d_path + 'live2d.min.js',
       cubism5Path: 'https://cubism.live2d.com/sdk-web/cubismcore/live2dcubismcore.min.js',
       tools: ['hitokoto', 'asteroids', 'switch-model', 'photo', 'info', 'quit'],
@@ -186,30 +186,55 @@
 })();
 </script>
 
-<!-- 触摸反馈：胸部单独震荡（ParamChestBounce）+ 害羞表情，无爱心粒子。
-     呼吸：SDK 自动驱动 ParamBreath(0~1,约3.2s周期)，模型里已改成胸区微弱起伏(峰值约2.8px)，页面不用循环驱动。 -->
+<!-- 灵动触摸：多阶段联动（预备-反应-余韵），表情/视线/头/发/身体一起动。
+     胸部仍以 ParamChestBounce 单独震荡为主，身体只做极小延迟跟随，不全身震。无爱心。 -->
 <style>
 .arachne-ripple{position:fixed;z-index:10002;pointer-events:none;border:2px solid rgba(255,180,220,.85);border-radius:50%;transform:translate(-50%,-50%);animation:arachne-ripple .55s ease-out forwards}
 @keyframes arachne-ripple{from{width:8px;height:8px;opacity:1}to{width:74px;height:74px;opacity:0}}
 </style>
 <script>
 (function(){
-  // 参数下标：0 AngleX 1 AngleY 2 AngleZ 3/4 EyeOpen 6 EyeBallY 7/8 BrowY
-  // 11 MouthOpen 12 MouthForm 14 EyeSmile 15 BodyAngleX 16 BodyAngleZ
-  // 17 Breath(SDK自动呼吸,不在此驱动) 18 ChestBounce(胸部专用) 19-22 Sway
-  // 胸部震荡只驱动 18：模型内高斯权重只变形胸区顶点，头/臂/腰/腿不动，
-  // 不再用 BodyAngle/画布压扁冒充(那是全身震荡，用户已否)。
-  var NEUTRAL={0:0,1:0,2:0,3:1,4:1,6:0,7:0,8:0,11:0,12:0,14:0,15:0,16:0,18:0,19:0,20:0,21:0,22:0};
+  // 0/1/2 AngleXYZ 3/4 EyeOpen 5/6 EyeBallXY 7/8 BrowY 9/10 BrowForm
+  // 11 MouthOpen 12 MouthForm 13 MouthX 14 EyeSmile 15/16 BodyAngleXZ
+  // 17 Breath(SDK) 18 ChestBounce 19-22 Sway(发)
+  var NEUTRAL={0:0,1:0,2:0,3:1,4:1,5:0,6:0,7:0,8:0,9:0,10:0,11:0,12:0,13:0,14:0,15:0,16:0,18:0,19:0,20:0,21:0,22:0,23:0,24:0};
+  // 每区三段关键帧 [时刻比例, 参数]：先一惊/躲(预备)，再表情峰值，最后余韵回正；发丝另加延迟摆
   var ZONES={
-    head:{freq:1.6,dur:1.1,vib:25,amp:{2:5,1:2.5},expr:{14:0.9,3:0.55,4:0.55,12:-0.7,7:0.3,8:0.3}},
-    face:{freq:2.0,dur:0.9,vib:20,amp:{0:6,2:2},expr:{11:0.45,7:0.8,8:0.8,3:1,4:1}},
-    // 胸部：只有胸震 + 害羞(眼弯半闭/视线下垂/低头侧脸/小嘴)，无爱心
-    chest:{freq:2.6,dur:1.4,vib:45,amp:{18:1.0},
-      expr:{14:0.85,3:0.55,4:0.55,12:-0.6,11:0.15,7:-0.4,8:-0.4,6:-0.35,1:5,0:-3,2:2}},
-    waist:{freq:2.2,dur:1.1,vib:35,amp:{15:4.5,16:3,0:3},expr:{14:0.85,3:0.6,4:0.6,12:-0.8,1:6,6:-0.4}},
-    hip:{freq:2.4,dur:1.2,vib:40,amp:{16:4.5,15:3.5,2:2},expr:{11:0.7,7:0.9,8:0.9,3:1,4:1,1:-4}},
-    leg:{freq:1.8,dur:1.0,vib:25,amp:{16:3,15:2},expr:{14:0.6,12:-0.5,3:0.8,4:0.8}},
-    hair:{freq:1.4,dur:1.3,vib:15,amp:{19:1.6,20:1.6,21:1.2,22:1.2,2:2.5},expr:{14:0.5,3:0.75,4:0.75,12:-0.5}}
+    head:{dur:1.5,vib:25,keys:[
+      [0,{}],[.12,{1:-3,2:3,3:.35,4:.35,14:.4,7:.5,8:.5,11:.25}],
+      [.38,{19:.55,20:.15,1:2.5,2:-6,14:1,3:.5,4:.5,12:-.85,7:.35,8:.35,15:-2,16:1.5}],
+      [.68,{2:3.5,14:.85,3:.65,4:.65,12:-.7,1:1}],
+      [1,{}]],hairAmp:1.5,hairFreq:1.7},
+    face:{dur:1.35,vib:20,keys:[
+      [0,{}],[.10,{0:7,3:1,4:1,7:.9,8:.9,11:.55,5:.45,15:2.5}],
+      [.34,{19:.7,20:.25,0:-5,2:-3,14:.75,3:.55,4:.55,12:-.75,11:.2,7:.2,8:.2,15:-2}],
+      [.66,{0:2.5,2:2,14:.9,3:.6,4:.6,12:-.8}],
+      [1,{}]],hairAmp:1.3,hairFreq:1.9},
+    chest:{dur:1.7,vib:45,chest:{freq:2.6,amp:1},keys:[
+      [0,{}],[.10,{1:-2.5,3:1,4:1,7:.7,8:.7,11:.5,6:.2}],
+      [.36,{19:1,20:1,14:.9,3:.5,4:.5,12:-.65,11:.18,7:-.45,8:-.45,6:-.4,1:6,0:-4,2:2.5,13:.25}],
+      [.70,{19:.85,20:.85,14:.8,3:.6,4:.6,12:-.6,6:-.3,1:4,0:2,2:-1.5}],
+      [1,{}]],hairAmp:.8,hairFreq:1.6},
+    waist:{dur:1.5,vib:35,keys:[
+      [0,{}],[.10,{15:5,16:3.5,0:4,3:1,4:1,11:.5,7:.8,8:.8}],
+      [.36,{19:.8,20:.8,15:-4.5,16:-3,0:-4,2:-2.5,14:.9,3:.55,4:.55,12:-.85,1:5,6:-.35}],
+      [.68,{15:2.5,16:1.8,14:.8,3:.65,4:.65,12:-.7,1:2.5}],
+      [1,{}]],hairAmp:1.6,hairFreq:1.8},
+    hip:{dur:1.6,vib:40,keys:[
+      [0,{}],[.10,{16:5,15:4,1:-3,3:1,4:1,11:.7,7:.95,8:.95}],
+      [.36,{19:.6,20:.6,16:-4,15:-3.5,2:-3,14:.7,3:.6,4:.6,12:-.6,11:.3,0:-4}],
+      [.68,{16:2.2,14:.85,3:.65,4:.65,12:-.75,1:3,6:-.25}],
+      [1,{}]],hairAmp:1.7,hairFreq:1.8},
+    leg:{dur:1.4,vib:25,keys:[
+      [0,{}],[.12,{16:3.5,15:2.5,1:4,6:-.45,3:.9,4:.9,11:.35}],
+      [.40,{19:.5,20:.2,16:-3,2:2.5,14:.75,3:.6,4:.6,12:-.7,0:3}],
+      [.70,{16:1.6,14:.6,12:-.55,1:2}],
+      [1,{}]],hairAmp:1.2,hairFreq:1.6},
+    hair:{dur:1.6,vib:15,keys:[
+      [0,{}],[.12,{2:3.5,0:3,3:.8,4:.8,7:.5,8:.5}],
+      [.40,{19:.75,20:.3,2:-4.5,0:-3,14:.85,3:.55,4:.55,12:-.8,15:-1.8}],
+      [.72,{2:2.5,14:.7,3:.7,4:.7,12:-.6}],
+      [1,{}]],hairAmp:2.2,hairFreq:1.45}
   };
   function zoneAt(x,y,half){
     if(half){
@@ -223,42 +248,67 @@
     if(y<0.60)return 'hip';
     return 'leg';
   }
-  var raf=0,active=null;
+  var raf=0,active=null,taps=[];
   function core(){
     var m=window.__arachneModel;
     if(!m||m._state!==22||typeof m.getModel!=='function')return null;
     var c=m.getModel();
     return (c&&typeof c.setParameterValueByIndex==='function')?c:null;
   }
-  function trigger(zone,side){
-    var z=ZONES[zone];if(!z)return false;
-    if(!core())return false;
-    active={z:z,zone:zone,side:zone==='chest'?1:(side||1),t0:performance.now()};
+  function ease(u){return u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;}
+  function sample(keys,u,out){
+    var i=0;while(i<keys.length-2&&u>keys[i+1][0])i++;
+    var a=keys[i],b=keys[i+1],span=(b[0]-a[0])||1,f=ease(Math.min(1,Math.max(0,(u-a[0])/span)));
+    for(var k in NEUTRAL){
+      var va=(k in a[1])?a[1][k]:NEUTRAL[k],vb=(k in b[1])?b[1][k]:NEUTRAL[k];
+      out[k]=va+(vb-va)*f;
+    }
+  }
+  function trigger(zone,side,gx,gy){
+    var z=ZONES[zone];if(!z||!core())return false;
+    var now=performance.now();
+    taps=taps.filter(function(t){return now-t<2500;});taps.push(now);
+    var combo=Math.min(3,taps.length); // 连点越点越活泼，幅度+18%/次封顶
+    active={z:z,zone:zone,side:zone==='chest'?1:(side||1),t0:now,
+      gx:(gx==null?0:gx),gy:(gy==null?0:gy),gain:1+0.18*(combo-1),
+      phase:Math.random()*6.28};
     if(!raf)raf=requestAnimationFrame(frame);
     try{if(navigator.vibrate)navigator.vibrate(z.vib);}catch(e){}
     return true;
   }
   function frame(now){
-    raf=0;
-    var c=core();
-    if(!active||!c)return;
-    var z=active.z,t=(now-active.t0)/1000;
-    if(t>=z.dur){
+    raf=0;var c=core();if(!active||!c)return;
+    var z=active.z,t=(now-active.t0)/1000,u=t/z.dur;
+    if(u>=1){
       Object.keys(NEUTRAL).forEach(function(k){try{c.setParameterValueByIndex(+k,NEUTRAL[k]);}catch(e){}});
       try{if(c.saveParameters)c.saveParameters();}catch(e){}
       active=null;return;
     }
-    var decay=Math.exp(-3.2*t),osc=Math.sin(2*Math.PI*z.freq*t)*decay;
-    var env=Math.sin(Math.PI*Math.min(1,t/z.dur));env=env*env;
-    var vals={},k;
-    for(k in NEUTRAL)vals[k]=NEUTRAL[k];
-    for(k in z.expr)vals[k]=NEUTRAL[k]+(z.expr[k]-NEUTRAL[k])*env;
-    for(k in z.amp)vals[k]=(vals[k]||0)+z.amp[k]*osc*active.side;
-    for(k in vals){try{c.setParameterValueByIndex(+k,vals[k]);}catch(e){}}
+    var vals={};sample(z.keys,u,vals);
+    // 方向镜像：横向参数随点按左右翻转
+    [0,2,5,13,15,16].forEach(function(k){vals[k]*=active.side;});
+    // 视线先看向触点，再随表情垂下：前30%看触点，之后交还关键帧
+    if(u<0.3){var w=1-u/0.3;vals[5]=vals[5]*(1-w)+active.gx*0.7*w;vals[6]=vals[6]*(1-w)+active.gy*0.7*w;}
+    // 眨眼：反应开始和余韵各眨一次
+    var blink=Math.exp(-Math.pow((u-0.06)/0.035,2))+0.8*Math.exp(-Math.pow((u-0.78)/0.04,2));
+    vals[3]*=Math.max(0.05,1-blink);vals[4]*=Math.max(0.05,1-blink);
+    // 发丝延迟跟随：比身体晚0.12s起摆，衰减更慢，左右发相位错开
+    var ht=Math.max(0,t-0.12),hdecay=Math.exp(-1.9*ht);
+    for(var i=0;i<4;i++){
+      vals[21+i]=z.hairAmp*active.gain*hdecay*Math.sin(2*Math.PI*z.hairFreq*ht+active.phase+i*0.7)*(i%2? -active.side:active.side);
+    }
+    // 胸部单独震荡（标准幅度），身体不参与震荡
+    if(active.zone==='head'||active.zone==='face'||active.zone==='hair'){
+      var wave=Math.sin(2*Math.PI*2.2*t)*Math.exp(-2.2*t)*0.35;
+      vals[19]=Math.max(0,Math.min(1,vals[19]+wave));}
+    if(z.chest)vals[18]=z.chest.amp*Math.sin(2*Math.PI*z.chest.freq*t)*Math.exp(-3.2*t);
+    // 连点增益只放大头/身体/表情幅度，不放大胸震
+    if(active.gain!==1){[0,1,2,15,16].forEach(function(k){vals[k]*=active.gain;});}
+    for(var k in vals){try{c.setParameterValueByIndex(+k,vals[k]);}catch(e){}}
     try{if(c.saveParameters)c.saveParameters();}catch(e){}
     raf=requestAnimationFrame(frame);
   }
-  function fx(x,y){ // 只有涟漪圈，爱心/粒子已取消
+  function fx(x,y){
     var r=document.createElement('div');r.className='arachne-ripple';
     r.style.left=x+'px';r.style.top=y+'px';document.body.appendChild(r);
     setTimeout(function(){r.remove();},600);
@@ -278,9 +328,9 @@
     var x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
     if(x<0||x>1||y<0||y>1)return;
     var zone=zoneAt(x,y,window.__arachneHalfBody!==false);
-    if(trigger(zone,x<0.5?-1:1))fx(e.clientX,e.clientY);
+    if(trigger(zone,x<0.5?-1:1,(x-0.5)*2,(0.35-y)*1.6))fx(e.clientX,e.clientY);
   },true);
-  window.__arachneTouch={zoneAt:zoneAt,trigger:trigger,zones:Object.keys(ZONES)};
+  window.__arachneTouch={zoneAt:zoneAt,trigger:trigger,zones:Object.keys(ZONES),sample:sample};
 })();
 </script>
 
