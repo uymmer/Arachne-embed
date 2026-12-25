@@ -7,7 +7,7 @@
 <style>html,body{margin:0;min-height:100%;background:linear-gradient(160deg,#241b3a,#4b2a6b 55%,#171126);color:#fff;font-family:system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif}main{padding:72px 20px}h1{font-size:22px}p{opacity:.85;line-height:1.7}</style>
 </head>
 <body>
-<main><h1>Arachne 战衣升级样板演示（最新修改）</h1><p>这是最新修改的战衣升级样板（瘦身版12MB），人物在右下角，默认半身，点「半」切全身。Alist 正式版未换，demo 原7套页面未动。</p></main>
+<main><h1>Arachne 战衣升级样板演示（最新修改）</h1><p>这是最新修改的战衣升级样板（手部细长+发尾修复版），人物在右下角，默认半身，点「半」切全身。Alist 正式版未换，demo 原7套页面未动。</p></main>
 
 <script>
 (function(){
@@ -48,7 +48,7 @@
     var next=((w.modelId||0)+1)%w.models.length;
     try{w.modelId=next;}catch(e){}
     var m=w.models[next], path=Array.isArray(m.paths)?m.paths[0]:m.paths;
-    window.__arachneStatus('换装中：'+(m.name||('第'+(next+1)+'套'))+'，下载约12MB…');
+    window.__arachneStatus('换装中：'+(m.name||('第'+(next+1)+'套'))+'，下载约15MB…');
     try{
       if(w.cubism5model&&w.cubism5model.changeModel)w.cubism5model.changeModel(path);
       else if(w.loadModel)w.loadModel(m.message||'');
@@ -65,7 +65,7 @@
     window.__arachneHalfBody=window.__arachneHalfBody===false?true:false;
     // paths 带 ?v= 查询串，旧正则 $-half.model3.json$ 匹配不到，半身按钮等于重载同一文件没反应
     var target=window.__arachneHalfBody?half:half.replace(/-half\.model3\.json(\?|$)/,'.model3.json$1');
-    window.__arachneStatus(window.__arachneHalfBody?'切回半身中…':'切全身中，下载约12MB…');
+    window.__arachneStatus(window.__arachneHalfBody?'切回半身中…':'切全身中，下载约15MB…');
     try{w.cubism5model.changeModel(target);}catch(err){window.__arachneStatus('切半身出错：'+err.message+'（截图发我）');return;}
     watchLoaded(window.__arachneHalfBody?'半身':'全身');
   };
@@ -96,7 +96,7 @@
       return;
     }
     if(sec>120){window.__arachneStatus('120 秒还没出来：状态'+st+'/22，widget='+(!!w)+'（截图发我）');clearInterval(iv);return;}
-    window.__arachneStatus('Arachne 加载中… '+sec+' 秒（状态'+(st<0?'未启动':st+'/22')+(st>=0&&st<3?'，模型下载中约12MB，期间别点人物':'')+'）');
+    window.__arachneStatus('Arachne 加载中… '+sec+' 秒（状态'+(st<0?'未启动':st+'/22')+(st>=0&&st<3?'，模型下载中约15MB，期间别点人物':'')+'）');
   },1000);
 })();
 </script>
@@ -155,7 +155,7 @@
     ]);
     try{localStorage.removeItem('modelId');localStorage.removeItem('modelTexturesId');localStorage.removeItem('waifu-disabled');}catch(e){}
     initWidget({
-      waifuPath: 'https://cdn.jsdmirror.com/gh/uymmer/Arachne-embed@demo/waifu-tips-stage.json?v=stage1',
+      waifuPath: 'https://cdn.jsdmirror.com/gh/uymmer/Arachne-embed@demo/waifu-tips-stage.json?v=stage4',
       cubism2Path: live2d_path + 'live2d.min.js',
       cubism5Path: 'https://cubism.live2d.com/sdk-web/cubismcore/live2dcubismcore.min.js',
       tools: ['hitokoto', 'photo', 'info', 'quit'],
