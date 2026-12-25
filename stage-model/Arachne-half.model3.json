@@ -1,0 +1,117 @@
+{
+ "Version": 3,
+ "FileReferences": {
+  "Moc": "Arachne.moc3",
+  "Textures": [
+   "Arachne.2048/texture_00.png"
+  ],
+  "Physics": "Arachne.physics3.json",
+  "DisplayInfo": "Arachne.cdi3.json",
+  "Expressions": [
+   {
+    "Name": "微笑",
+    "File": "exp_smile.exp3.json"
+   },
+   {
+    "Name": "害羞",
+    "File": "exp_shy.exp3.json"
+   },
+   {
+    "Name": "愤怒",
+    "File": "exp_angry.exp3.json"
+   },
+   {
+    "Name": "生气",
+    "File": "exp_furious.exp3.json"
+   },
+   {
+    "Name": "惊讶",
+    "File": "exp_surprised.exp3.json"
+   },
+   {
+    "Name": "委屈",
+    "File": "exp_sad.exp3.json"
+   },
+   {
+    "Name": "诱惑",
+    "File": "exp_seductive.exp3.json"
+   }
+  ],
+  "Motions": {
+   "TapBody": [
+    {
+     "File": "motion_tap_body.motion3.json"
+    }
+   ],
+   "Expression": [
+    {
+     "File": "motion_exp_smile.motion3.json"
+    },
+    {
+     "File": "motion_exp_shy.motion3.json"
+    },
+    {
+     "File": "motion_exp_angry.motion3.json"
+    },
+    {
+     "File": "motion_exp_furious.motion3.json"
+    },
+    {
+     "File": "motion_exp_surprised.motion3.json"
+    },
+    {
+     "File": "motion_exp_sad.motion3.json"
+    },
+    {
+     "File": "motion_exp_seductive.motion3.json"
+    }
+   ],
+   "Idle": [
+    {
+     "File": "motion_idle_breath1.motion3.json"
+    },
+    {
+     "File": "motion_idle_breath2.motion3.json"
+    },
+    {
+     "File": "motion_idle_breath3.motion3.json"
+    }
+   ]
+  }
+ },
+ "Groups": [
+  {
+   "Target": "Parameter",
+   "Name": "EyeBlink",
+   "Ids": [
+    "ParamEyeLOpen",
+    "ParamEyeROpen"
+   ]
+  },
+  {
+   "Target": "Parameter",
+   "Name": "LipSync",
+   "Ids": [
+    "ParamMouthOpenY"
+   ]
+  }
+ ],
+ "HitAreas": [
+  {
+   "Name": "Head",
+   "Id": "FACE_01_Face_Base"
+  },
+  {
+   "Name": "Body",
+   "Id": "BODY_01_Torso_Body"
+  }
+ ],
+ "Layout": {
+  "Width": 5.0,
+  "CenterX": 0.0,
+  "CenterY": -1.712,
+  "width": 5.0,
+  "center_x": 2.5,
+  "center_y": 0.996
+ }
+}

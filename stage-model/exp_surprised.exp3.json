@@ -1,0 +1,49 @@
+{
+ "FadeInTime": 0.3,
+ "FadeOutTime": 2.0,
+ "Name": "惊讶",
+ "Parameters": [
+  {
+   "Blend": "Add",
+   "Id": "ParamBrowLY",
+   "Value": 0.45
+  },
+  {
+   "Blend": "Add",
+   "Id": "ParamBrowRY",
+   "Value": 0.45
+  },
+  {
+   "Blend": "Add",
+   "Id": "ParamBrowLForm",
+   "Value": 0.36
+  },
+  {
+   "Blend": "Add",
+   "Id": "ParamBrowRForm",
+   "Value": 0.36
+  },
+  {
+   "Blend": "Add",
+   "Id": "ParamMouthOpenY",
+   "Value": 0.5
+  },
+  {
+   "Blend": "Add",
+   "Id": "ParamMouthForm",
+   "Value": 0.0
+  },
+  {
+   "Blend": "Add",
+   "Id": "ParamEyeBallY",
+   "Value": 0.09
+  },
+  {
+   "Blend": "Add",
+   "Id": "ParamAngleY",
+   "Value": -2.1
+  }
+ ],
+ "Type": "Live2D Expression",
+ "Version": 3
+}

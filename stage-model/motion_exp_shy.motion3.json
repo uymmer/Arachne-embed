@@ -1,0 +1,205 @@
+{
+ "Version": 3,
+ "Meta": {
+  "Duration": 2.0,
+  "Fps": 30.0,
+  "FadeInTime": 0.2,
+  "FadeOutTime": 0.3,
+  "Loop": false,
+  "AreBeziersRestricted": true,
+  "CurveCount": 11,
+  "TotalSegmentCount": 33,
+  "TotalPointCount": 44,
+  "UserDataCount": 0,
+  "TotalUserDataSize": 0
+ },
+ "Curves": [
+  {
+   "Target": "Parameter",
+   "Id": "ParamEyeSmile",
+   "Segments": [
+    0.0,
+    0.0,
+    0,
+    0.4,
+    0.1275,
+    0,
+    1.6,
+    0.1275,
+    0,
+    2.0,
+    0.0
+   ]
+  },
+  {
+   "Target": "Parameter",
+   "Id": "ParamMouthForm",
+   "Segments": [
+    0.0,
+    0.0,
+    0,
+    0.4,
+    -0.36,
+    0,
+    1.6,
+    -0.36,
+    0,
+    2.0,
+    0.0
+   ]
+  },
+  {
+   "Target": "Parameter",
+   "Id": "ParamMouthOpenY",
+   "Segments": [
+    0.0,
+    0.0,
+    0,
+    0.4,
+    0.025,
+    0,
+    1.6,
+    0.025,
+    0,
+    2.0,
+    0.0
+   ]
+  },
+  {
+   "Target": "Parameter",
+   "Id": "ParamBrowLY",
+   "Segments": [
+    0.0,
+    0.0,
+    0,
+    0.4,
+    -0.225,
+    0,
+    1.6,
+    -0.225,
+    0,
+    2.0,
+    0.0
+   ]
+  },
+  {
+   "Target": "Parameter",
+   "Id": "ParamBrowRY",
+   "Segments": [
+    0.0,
+    0.0,
+    0,
+    0.4,
+    -0.225,
+    0,
+    1.6,
+    -0.225,
+    0,
+    2.0,
+    0.0
+   ]
+  },
+  {
+   "Target": "Parameter",
+   "Id": "ParamEyeLOpen",
+   "Segments": [
+    0.0,
+    1.0,
+    0,
+    0.4,
+    0.8775,
+    0,
+    1.6,
+    0.8775,
+    0,
+    2.0,
+    1.0
+   ]
+  },
+  {
+   "Target": "Parameter",
+   "Id": "ParamEyeROpen",
+   "Segments": [
+    0.0,
+    1.0,
+    0,
+    0.4,
+    0.8775,
+    0,
+    1.6,
+    0.8775,
+    0,
+    2.0,
+    1.0
+   ]
+  },
+  {
+   "Target": "Parameter",
+   "Id": "ParamEyeBallY",
+   "Segments": [
+    0.0,
+    0.0,
+    0,
+    0.4,
+    -0.24,
+    0,
+    1.6,
+    -0.24,
+    0,
+    2.0,
+    0.0
+   ]
+  },
+  {
+   "Target": "Parameter",
+   "Id": "ParamAngleY",
+   "Segments": [
+    0.0,
+    0.0,
+    0,
+    0.4,
+    5.25,
+    0,
+    1.6,
+    5.25,
+    0,
+    2.0,
+    0.0
+   ]
+  },
+  {
+   "Target": "Parameter",
+   "Id": "ParamAngleX",
+   "Segments": [
+    0.0,
+    0.0,
+    0,
+    0.4,
+    -4.2,
+    0,
+    1.6,
+    -4.2,
+    0,
+    2.0,
+    0.0
+   ]
+  },
+  {
+   "Target": "Parameter",
+   "Id": "ParamAngleZ",
+   "Segments": [
+    0.0,
+    0.0,
+    0,
+    0.4,
+    1.575,
+    0,
+    1.6,
+    1.575,
+    0,
+    2.0,
+    0.0
+   ]
+  }
+ ]
+}

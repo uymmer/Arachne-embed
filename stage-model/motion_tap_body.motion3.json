@@ -1,0 +1,159 @@
+{
+ "Version": 3,
+ "Meta": {
+  "Duration": 1.0,
+  "Fps": 30.0,
+  "FadeInTime": 0.1,
+  "FadeOutTime": 0.3,
+  "Loop": false,
+  "AreBeziersRestricted": true,
+  "CurveCount": 6,
+  "TotalSegmentCount": 31,
+  "TotalPointCount": 37,
+  "UserDataCount": 0,
+  "TotalUserDataSize": 0
+ },
+ "Curves": [
+  {
+   "Target": "Parameter",
+   "Id": "ParamBodyAngleZ",
+   "Segments": [
+    0.0,
+    0.0,
+    0,
+    0.15,
+    -6.0,
+    0,
+    0.35,
+    3.6,
+    0,
+    0.55,
+    -1.8,
+    0,
+    0.75,
+    0.8,
+    0,
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "Target": "Parameter",
+   "Id": "ParamBodyAngleX",
+   "Segments": [
+    0.0,
+    0.0,
+    0,
+    0.2,
+    4.0,
+    0,
+    0.45,
+    -2.4,
+    0,
+    0.7,
+    1.0,
+    0,
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "Target": "Parameter",
+   "Id": "ParamAngleZ",
+   "Segments": [
+    0.0,
+    0.0,
+    0,
+    0.15,
+    -6.0,
+    0,
+    0.35,
+    3.6,
+    0,
+    0.55,
+    -1.8,
+    0,
+    0.75,
+    0.8,
+    0,
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "Target": "Parameter",
+   "Id": "ParamAngleX",
+   "Segments": [
+    0.0,
+    0.0,
+    0,
+    0.2,
+    4.0,
+    0,
+    0.45,
+    -2.4,
+    0,
+    0.7,
+    1.0,
+    0,
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "Target": "Parameter",
+   "Id": "ParamEyeSmile",
+   "Segments": [
+    0.0,
+    0.0,
+    0,
+    0.25,
+    0.12,
+    0,
+    0.6,
+    0.06,
+    0,
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "Target": "Parameter",
+   "Id": "ParamBodyAngleY",
+   "Segments": [
+    0.0,
+    -0.0,
+    0,
+    0.1,
+    -0.9270509831248421,
+    0,
+    0.2,
+    -1.7633557568774194,
+    0,
+    0.3,
+    -2.4270509831248424,
+    0,
+    0.4,
+    -2.8531695488854605,
+    0,
+    0.5,
+    -3.0,
+    0,
+    0.6,
+    -2.853169548885461,
+    0,
+    0.7,
+    -2.4270509831248424,
+    0,
+    0.8,
+    -1.7633557568774196,
+    0,
+    0.9,
+    -0.9270509831248426,
+    0,
+    1.0,
+    -3.6739403974420594e-16
+   ]
+  }
+ ]
+}

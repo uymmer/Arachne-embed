@@ -1,0 +1,154 @@
+{
+ "Version": 3,
+ "Meta": {
+  "Duration": 2.0,
+  "Fps": 30.0,
+  "FadeInTime": 0.2,
+  "FadeOutTime": 0.3,
+  "Loop": false,
+  "AreBeziersRestricted": true,
+  "CurveCount": 8,
+  "TotalSegmentCount": 24,
+  "TotalPointCount": 32,
+  "UserDataCount": 0,
+  "TotalUserDataSize": 0
+ },
+ "Curves": [
+  {
+   "Target": "Parameter",
+   "Id": "ParamBrowLY",
+   "Segments": [
+    0.0,
+    0.0,
+    0,
+    0.4,
+    0.45,
+    0,
+    1.6,
+    0.45,
+    0,
+    2.0,
+    0.0
+   ]
+  },
+  {
+   "Target": "Parameter",
+   "Id": "ParamBrowRY",
+   "Segments": [
+    0.0,
+    0.0,
+    0,
+    0.4,
+    0.45,
+    0,
+    1.6,
+    0.45,
+    0,
+    2.0,
+    0.0
+   ]
+  },
+  {
+   "Target": "Parameter",
+   "Id": "ParamBrowLForm",
+   "Segments": [
+    0.0,
+    0.0,
+    0,
+    0.4,
+    0.36,
+    0,
+    1.6,
+    0.36,
+    0,
+    2.0,
+    0.0
+   ]
+  },
+  {
+   "Target": "Parameter",
+   "Id": "ParamBrowRForm",
+   "Segments": [
+    0.0,
+    0.0,
+    0,
+    0.4,
+    0.36,
+    0,
+    1.6,
+    0.36,
+    0,
+    2.0,
+    0.0
+   ]
+  },
+  {
+   "Target": "Parameter",
+   "Id": "ParamMouthOpenY",
+   "Segments": [
+    0.0,
+    0.0,
+    0,
+    0.4,
+    0.5,
+    0,
+    1.6,
+    0.5,
+    0,
+    2.0,
+    0.0
+   ]
+  },
+  {
+   "Target": "Parameter",
+   "Id": "ParamMouthForm",
+   "Segments": [
+    0.0,
+    0.0,
+    0,
+    0.4,
+    0.0,
+    0,
+    1.6,
+    0.0,
+    0,
+    2.0,
+    0.0
+   ]
+  },
+  {
+   "Target": "Parameter",
+   "Id": "ParamEyeBallY",
+   "Segments": [
+    0.0,
+    0.0,
+    0,
+    0.4,
+    0.09,
+    0,
+    1.6,
+    0.09,
+    0,
+    2.0,
+    0.0
+   ]
+  },
+  {
+   "Target": "Parameter",
+   "Id": "ParamAngleY",
+   "Segments": [
+    0.0,
+    0.0,
+    0,
+    0.4,
+    -3.15,
+    0,
+    1.6,
+    -3.15,
+    0,
+    2.0,
+    0.0
+   ]
+  }
+ ]
+}

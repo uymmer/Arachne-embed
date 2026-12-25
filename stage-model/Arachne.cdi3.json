@@ -1,0 +1,283 @@
+{
+  "Version": 3,
+  "Parameters": [
+    {
+      "Id": "ParamAngleX",
+      "GroupId": "GroupHead",
+      "Name": "Angle X"
+    },
+    {
+      "Id": "ParamAngleY",
+      "GroupId": "GroupHead",
+      "Name": "Angle Y"
+    },
+    {
+      "Id": "ParamAngleZ",
+      "GroupId": "GroupHead",
+      "Name": "Angle Z"
+    },
+    {
+      "Id": "ParamEyeLOpen",
+      "GroupId": "GroupFace",
+      "Name": "Eye Open L"
+    },
+    {
+      "Id": "ParamEyeROpen",
+      "GroupId": "GroupFace",
+      "Name": "Eye Open R"
+    },
+    {
+      "Id": "ParamEyeBallX",
+      "GroupId": "GroupFace",
+      "Name": "Eyeball X"
+    },
+    {
+      "Id": "ParamEyeBallY",
+      "GroupId": "GroupFace",
+      "Name": "Eyeball Y"
+    },
+    {
+      "Id": "ParamBrowLY",
+      "GroupId": "GroupFace",
+      "Name": "Brow L"
+    },
+    {
+      "Id": "ParamBrowRY",
+      "GroupId": "GroupFace",
+      "Name": "Brow R"
+    },
+    {
+      "Id": "ParamBrowLForm",
+      "GroupId": "GroupFace",
+      "Name": "Brow L Form"
+    },
+    {
+      "Id": "ParamBrowRForm",
+      "GroupId": "GroupFace",
+      "Name": "Brow R Form"
+    },
+    {
+      "Id": "ParamMouthOpenY",
+      "GroupId": "GroupFace",
+      "Name": "Mouth Open"
+    },
+    {
+      "Id": "ParamMouthForm",
+      "GroupId": "GroupFace",
+      "Name": "Mouth Form"
+    },
+    {
+      "Id": "ParamMouthX",
+      "GroupId": "GroupFace",
+      "Name": "Mouth X"
+    },
+    {
+      "Id": "ParamEyeSmile",
+      "GroupId": "GroupFace",
+      "Name": "Eye Smile"
+    },
+    {
+      "Id": "ParamBodyAngleX",
+      "GroupId": "GroupBody",
+      "Name": "Body Angle X"
+    },
+    {
+      "Id": "ParamBodyAngleY",
+      "GroupId": "GroupBody",
+      "Name": "BodyAngleY"
+    },
+    {
+      "Id": "ParamBodyAngleZ",
+      "GroupId": "GroupBody",
+      "Name": "Body Angle Z"
+    },
+    {
+      "Id": "ParamBreath",
+      "GroupId": "GroupBody",
+      "Name": "Breath"
+    },
+    {
+      "Id": "ParamHairBackX",
+      "GroupId": "GroupBody",
+      "Name": "HairBackX"
+    },
+    {
+      "Id": "ParamHairSideL",
+      "GroupId": "GroupBody",
+      "Name": "HairSideL"
+    },
+    {
+      "Id": "ParamHairSideR",
+      "GroupId": "GroupBody",
+      "Name": "HairSideR"
+    },
+    {
+      "Id": "ParamHairFrontX",
+      "GroupId": "GroupBody",
+      "Name": "HairFrontX"
+    }
+  ],
+  "ParameterGroups": [
+    {
+      "Id": "GroupHead",
+      "GroupId": "",
+      "Name": "Head"
+    },
+    {
+      "Id": "GroupFace",
+      "GroupId": "",
+      "Name": "Face"
+    },
+    {
+      "Id": "GroupBody",
+      "GroupId": "",
+      "Name": "Body"
+    }
+  ],
+  "Parts": [
+    {
+      "Id": "Root",
+      "Name": "Root"
+    },
+    {
+      "Id": "Head",
+      "Name": "Head"
+    },
+    {
+      "Id": "Body",
+      "Name": "Body"
+    },
+    {
+      "Id": "BODY_00_Underlay_Body",
+      "Name": "BODY 00 Underlay Body"
+    },
+    {
+      "Id": "HAIR_04_Hair_Back",
+      "Name": "HAIR 04 Hair Back"
+    },
+    {
+      "Id": "HAIR_02_Side_Hair_L",
+      "Name": "HAIR 02 Side Hair L"
+    },
+    {
+      "Id": "HAIR_03_Side_Hair_R",
+      "Name": "HAIR 03 Side Hair R"
+    },
+    {
+      "Id": "NECK_01_Neck",
+      "Name": "NECK 01 Neck"
+    },
+    {
+      "Id": "LEG_01_Leg_L_Thigh",
+      "Name": "LEG 01 Leg L Thigh"
+    },
+    {
+      "Id": "LEG_02_Leg_L_Shin",
+      "Name": "LEG 02 Leg L Shin"
+    },
+    {
+      "Id": "LEG_03_Leg_R_Thigh",
+      "Name": "LEG 03 Leg R Thigh"
+    },
+    {
+      "Id": "LEG_04_Leg_R_Shin",
+      "Name": "LEG 04 Leg R Shin"
+    },
+    {
+      "Id": "LEG_05_Leg_L_Boot",
+      "Name": "LEG 05 Leg L Boot"
+    },
+    {
+      "Id": "LEG_06_Leg_R_Boot",
+      "Name": "LEG 06 Leg R Boot"
+    },
+    {
+      "Id": "BODY_01_Torso_Body",
+      "Name": "BODY 01 Torso Body"
+    },
+    {
+      "Id": "BODY_02_Pelvis_Body",
+      "Name": "BODY 02 Pelvis Body"
+    },
+    {
+      "Id": "COSTUME_01_Body_Chest_Emblem",
+      "Name": "COSTUME 01 Body Chest Emblem"
+    },
+    {
+      "Id": "ARM_01_Arm_L_Upper",
+      "Name": "ARM 01 Arm L Upper"
+    },
+    {
+      "Id": "ARM_02_Arm_L_Forearm",
+      "Name": "ARM 02 Arm L Forearm"
+    },
+    {
+      "Id": "ARM_03_Arm_R_Upper",
+      "Name": "ARM 03 Arm R Upper"
+    },
+    {
+      "Id": "ARM_04_Arm_R_Forearm",
+      "Name": "ARM 04 Arm R Forearm"
+    },
+    {
+      "Id": "FACE_01_Face_Base",
+      "Name": "FACE 01 Face Base"
+    },
+    {
+      "Id": "EYE_01_Eye_L_Eyeball",
+      "Name": "EYE 01 Eye L Eyeball"
+    },
+    {
+      "Id": "EYE_03_Eye_L_Eyelid_Lower",
+      "Name": "EYE 03 Eye L Eyelid Lower"
+    },
+    {
+      "Id": "EYE_05_Eye_L_Eyelash",
+      "Name": "EYE 05 Eye L Eyelash"
+    },
+    {
+      "Id": "EYE_07_Eye_L_Eyelash_Closed",
+      "Name": "EYE 07 Eye L Eyelash Closed"
+    },
+    {
+      "Id": "EYE_02_Eye_R_Eyeball",
+      "Name": "EYE 02 Eye R Eyeball"
+    },
+    {
+      "Id": "EYE_04_Eye_R_Eyelid_Lower",
+      "Name": "EYE 04 Eye R Eyelid Lower"
+    },
+    {
+      "Id": "EYE_06_Eye_R_Eyelash",
+      "Name": "EYE 06 Eye R Eyelash"
+    },
+    {
+      "Id": "EYE_08_Eye_R_Eyelash_Closed",
+      "Name": "EYE 08 Eye R Eyelash Closed"
+    },
+    {
+      "Id": "BROW_01_Eyebrow_L",
+      "Name": "BROW 01 Eyebrow L"
+    },
+    {
+      "Id": "BROW_02_Eyebrow_R",
+      "Name": "BROW 02 Eyebrow R"
+    },
+    {
+      "Id": "MOUTH_01_Mouth",
+      "Name": "MOUTH 01 Mouth"
+    },
+    {
+      "Id": "ARM_05_Hand_L",
+      "Name": "ARM 05 Hand L"
+    },
+    {
+      "Id": "ARM_06_Hand_R",
+      "Name": "ARM 06 Hand R"
+    },
+    {
+      "Id": "HAIR_01_Bangs_Front_Hair",
+      "Name": "HAIR 01 Bangs Front Hair"
+    }
+  ]
+}

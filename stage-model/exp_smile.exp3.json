@@ -1,0 +1,49 @@
+{
+ "FadeInTime": 0.3,
+ "FadeOutTime": 2.0,
+ "Name": "微笑",
+ "Parameters": [
+  {
+   "Blend": "Add",
+   "Id": "ParamEyeSmile",
+   "Value": 0.15
+  },
+  {
+   "Blend": "Add",
+   "Id": "ParamMouthForm",
+   "Value": -0.45
+  },
+  {
+   "Blend": "Add",
+   "Id": "ParamMouthOpenY",
+   "Value": 0.175
+  },
+  {
+   "Blend": "Add",
+   "Id": "ParamBrowLY",
+   "Value": 0.135
+  },
+  {
+   "Blend": "Add",
+   "Id": "ParamBrowRY",
+   "Value": 0.135
+  },
+  {
+   "Blend": "Add",
+   "Id": "ParamEyeLOpen",
+   "Value": -0.0525
+  },
+  {
+   "Blend": "Add",
+   "Id": "ParamEyeROpen",
+   "Value": -0.0525
+  },
+  {
+   "Blend": "Add",
+   "Id": "ParamAngleY",
+   "Value": -1.05
+  }
+ ],
+ "Type": "Live2D Expression",
+ "Version": 3
+}

@@ -1,0 +1,64 @@
+{
+ "FadeInTime": 0.4,
+ "FadeOutTime": 2.0,
+ "Name": "害羞",
+ "Parameters": [
+  {
+   "Blend": "Add",
+   "Id": "ParamEyeSmile",
+   "Value": 0.1275
+  },
+  {
+   "Blend": "Add",
+   "Id": "ParamMouthForm",
+   "Value": -0.36
+  },
+  {
+   "Blend": "Add",
+   "Id": "ParamMouthOpenY",
+   "Value": 0.025
+  },
+  {
+   "Blend": "Add",
+   "Id": "ParamBrowLY",
+   "Value": -0.225
+  },
+  {
+   "Blend": "Add",
+   "Id": "ParamBrowRY",
+   "Value": -0.225
+  },
+  {
+   "Blend": "Add",
+   "Id": "ParamEyeLOpen",
+   "Value": -0.1225
+  },
+  {
+   "Blend": "Add",
+   "Id": "ParamEyeROpen",
+   "Value": -0.1225
+  },
+  {
+   "Blend": "Add",
+   "Id": "ParamEyeBallY",
+   "Value": -0.24
+  },
+  {
+   "Blend": "Add",
+   "Id": "ParamAngleY",
+   "Value": 3.5
+  },
+  {
+   "Blend": "Add",
+   "Id": "ParamAngleX",
+   "Value": -2.8
+  },
+  {
+   "Blend": "Add",
+   "Id": "ParamAngleZ",
+   "Value": 1.05
+  }
+ ],
+ "Type": "Live2D Expression",
+ "Version": 3
+}
