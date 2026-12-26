@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Arachne 战衣升级样板演示（最新修改）</title>
+<title>Arachne 战衣样板演示（灵动版）</title>
 <style>html,body{margin:0;min-height:100%;background:linear-gradient(160deg,#241b3a,#4b2a6b 55%,#171126);color:#fff;font-family:system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif}main{padding:72px 20px}h1{font-size:22px}p{opacity:.85;line-height:1.7}</style>
 </head>
 <body>
-<main><h1>Arachne 战衣升级样板演示（最新修改）</h1><p>这是最新修改的战衣升级样板（手部细长+发尾修复版），人物在右下角，默认半身，点「半」切全身。Alist 正式版未换，demo 原7套页面未动。</p></main>
+<main><h1>Arachne 战衣样板演示（灵动版）</h1><p>灵动版：待机头身联动、头发物理摆动、视线小范围跟随手指/鼠标，点她有小反应。人物在右下角，默认半身，点「半」切全身。Alist 正式版未换。</p></main>
 
 <script>
 (function(){
@@ -155,7 +155,7 @@
     ]);
     try{localStorage.removeItem('modelId');localStorage.removeItem('modelTexturesId');localStorage.removeItem('waifu-disabled');}catch(e){}
     initWidget({
-      waifuPath: 'https://cdn.jsdmirror.com/gh/uymmer/Arachne-embed@demo/waifu-tips-stage.json?v=stage4',
+      waifuPath: 'https://cdn.jsdmirror.com/gh/uymmer/Arachne-embed@demo/waifu-tips-stage.json?v=stage5',
       cubism2Path: live2d_path + 'live2d.min.js',
       cubism5Path: 'https://cubism.live2d.com/sdk-web/cubismcore/live2dcubismcore.min.js',
       tools: ['hitokoto', 'photo', 'info', 'quit'],
@@ -183,6 +183,80 @@
       if (widget && widget.modelId !== lastModelId) { lastModelId = widget.modelId; window.__arachneHalfBody = true; }
     }, 500);
   })();
+})();
+</script>
+
+
+<!-- 灵动版: 小范围眼神跟随(限幅,眼球为主头为辅) + 点身体克制小反应(害羞+小后仰+单次发摆)
+     无振动/无粒子/无震荡。参数下标(本模型): 0 AngleX 1 AngleY 2 AngleZ 5/6 EyeBallX/Y
+     7/8 BrowY 11 MouthOpen 12 MouthForm 14 EyeSmile 15 BodyAngleX 17 BodyAngleZ
+     19 HairBack 20/21 HairSideL/R 22 HairFront。注入后每帧 saveParameters 防被冲掉。 -->
+<script>
+(function(){
+  function core(){
+    var m=window.__arachneModel;
+    if(!m||m._state!==22||typeof m.getModel!=='function')return null;
+    var c=m.getModel();
+    return (c&&typeof c.setParameterValueByIndex==='function')?c:null;
+  }
+  function set(c,idx,v){try{c.setParameterValueByIndex(idx,v);}catch(e){}}
+  function save(c){try{if(c.saveParameters)c.saveParameters();}catch(e){}}
+  function clamp(v,a,b){return v<a?a:(v>b?b:v);}
+  // 眼跟随: 目标限幅 眼球X±0.45/Y±0.25 头X±4.5/Y±2.5/Z±1.2, 平滑逼近, 2.5秒无指针释放回待机
+  var gaze=null, cur={ex:0,ey:0,ax:0,ay:0,az:0}, lastPtr=0, rafG=0;
+  function onPtr(e){
+    if(e.target&&e.target.closest&&e.target.closest('#waifu-tool,#waifu-toggle'))return;
+    var nx=e.clientX/window.innerWidth*2-1, ny=e.clientY/window.innerHeight*2-1;
+    gaze={ex:clamp(nx*0.45,-0.45,0.45), ey:clamp(-ny*0.25,-0.25,0.25),
+          ax:clamp(nx*4.5,-4.5,4.5), ay:clamp(ny*2.5,-2.5,2.5), az:clamp(nx*1.2,-1.2,1.2)};
+    lastPtr=Date.now();
+    if(!rafG)rafG=requestAnimationFrame(gazeFrame);
+  }
+  function gazeFrame(){
+    rafG=0; var c=core(); if(!c||!gaze||touch)return;
+    var idle=Date.now()-lastPtr>2500, k=idle?0.06:0.10, done=true;
+    ['ex','ey','ax','ay','az'].forEach(function(key){
+      var t=idle?0:gaze[key]; cur[key]+=(t-cur[key])*k;
+      if(Math.abs(t-cur[key])>0.01)done=false;
+    });
+    set(c,5,cur.ex); set(c,6,cur.ey); set(c,0,cur.ax); set(c,1,cur.ay); set(c,2,cur.az); save(c);
+    if(idle&&done){gaze=null;return;}
+    rafG=requestAnimationFrame(gazeFrame);
+  }
+  document.addEventListener('pointermove',onPtr,{passive:true});
+  document.addEventListener('touchmove',function(e){
+    if(e.touches&&e.touches[0])onPtr(e.touches[0]);
+  },{passive:true});
+  // 触摸小反应: 1.4s 包络, 害羞意+小后仰+头发单次摆(衰减正弦半周期,非振动)
+  var touch=null, rafT=0, down=null;
+  document.addEventListener('pointerdown',function(e){
+    var cv=document.getElementById('live2d');
+    down=(cv&&e.target===cv)?{x:e.clientX,y:e.clientY,t:Date.now()}:null;
+  },true);
+  document.addEventListener('pointerup',function(e){
+    if(!down)return;
+    var dx=e.clientX-down.x,dy=e.clientY-down.y,dt=Date.now()-down.t;down=null;
+    if(dx*dx+dy*dy>144||dt>450||!core())return;
+    touch={t0:performance.now()};
+    if(!rafT)rafT=requestAnimationFrame(touchFrame);
+  },true);
+  function touchFrame(now){
+    rafT=0; var c=core(); if(!touch||!c)return;
+    var t=(now-touch.t0)/1000, dur=1.4;
+    if(t>=dur){touch=null;
+      [0,1,2,6,7,8,11,12,14,15,17,19,20,21,22].forEach(function(i){set(c,i,0);});
+      save(c);return;}
+    var u=t/dur, env=Math.sin(Math.PI*u); env*=env;
+    var sway=Math.sin(Math.PI*Math.min(1,u*1.15))*Math.exp(-1.6*t);
+    set(c,1,4.0*env); set(c,0,-3.0*env); set(c,2,1.8*env);
+    set(c,17,2.2*env); set(c,15,-1.6*env);
+    set(c,14,0.45*env); set(c,6,-0.20*env);
+    set(c,12,-0.55*env); set(c,11,0.10*env);
+    set(c,7,-0.20*env); set(c,8,-0.20*env);
+    set(c,19,0.35*sway); set(c,20,0.30*sway); set(c,21,0.30*sway); set(c,22,0.20*sway);
+    save(c); rafT=requestAnimationFrame(touchFrame);
+  }
+  window.__arachneLively={gaze:function(){return cur;},touching:function(){return !!touch;}};
 })();
 </script>
 

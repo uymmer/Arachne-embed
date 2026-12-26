@@ -1,10 +1,10 @@
 {
  "models": [
   {
-   "name": "Arachne 战衣升级样板",
-   "message": "战衣升级样板，最新修改版～",
+   "name": "Arachne 战衣灵动版",
+   "message": "灵动版来啦，看着我～",
    "paths": [
-    "https://cdn.jsdmirror.com/gh/uymmer/Arachne-embed@demo/stage-model/Arachne-half.model3.json?v=stage4"
+    "https://cdn.jsdmirror.com/gh/uymmer/Arachne-embed@demo/stage-model/Arachne-half.model3.json?v=stage5"
    ]
   }
  ],
