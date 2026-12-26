@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Arachne 战衣样板演示（灵动版）</title>
+<title>Arachne 战衣样板演示（灵动精修版）</title>
 <style>html,body{margin:0;min-height:100%;background:linear-gradient(160deg,#241b3a,#4b2a6b 55%,#171126);color:#fff;font-family:system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif}main{padding:72px 20px}h1{font-size:22px}p{opacity:.85;line-height:1.7}</style>
 </head>
 <body>
-<main><h1>Arachne 战衣样板演示（灵动版）</h1><p>灵动版：待机头身联动、头发物理摆动、视线小范围跟随手指/鼠标，点她有小反应。人物在右下角，默认半身，点「半」切全身。Alist 正式版未换。</p></main>
+<main><h1>Arachne 战衣样板演示（灵动精修版）</h1><p>灵动精修版：待机头身联动、头发物理摆动、视线小范围跟随手指/鼠标，点她有小反应。人物在右下角，默认半身，点「半」切全身。Alist 正式版未换。</p></main>
 
 <script>
 (function(){
@@ -155,7 +155,7 @@
     ]);
     try{localStorage.removeItem('modelId');localStorage.removeItem('modelTexturesId');localStorage.removeItem('waifu-disabled');}catch(e){}
     initWidget({
-      waifuPath: 'https://cdn.jsdmirror.com/gh/uymmer/Arachne-embed@demo/waifu-tips-stage.json?v=stage5',
+      waifuPath: 'https://cdn.jsdmirror.com/gh/uymmer/Arachne-embed@demo/waifu-tips-stage.json?v=stage6',
       cubism2Path: live2d_path + 'live2d.min.js',
       cubism5Path: 'https://cubism.live2d.com/sdk-web/cubismcore/live2dcubismcore.min.js',
       tools: ['hitokoto', 'photo', 'info', 'quit'],
@@ -187,7 +187,7 @@
 </script>
 
 
-<!-- 灵动版: 小范围眼神跟随(限幅,眼球为主头为辅) + 点身体克制小反应(害羞+小后仰+单次发摆)
+<!-- 灵动精修版: 小范围眼神跟随(限幅,眼球为主头为辅) + 点身体克制小反应(害羞+小后仰+单次发摆)
      无振动/无粒子/无震荡。参数下标(本模型): 0 AngleX 1 AngleY 2 AngleZ 5/6 EyeBallX/Y
      7/8 BrowY 11 MouthOpen 12 MouthForm 14 EyeSmile 15 BodyAngleX 17 BodyAngleZ
      19 HairBack 20/21 HairSideL/R 22 HairFront。注入后每帧 saveParameters 防被冲掉。 -->
