@@ -15,8 +15,8 @@
   document.addEventListener('DOMContentLoaded',function(){document.body.appendChild(el);});
   if(document.body)document.body.appendChild(el);
   window.__arachneStatus=function(t){el.style.display='block';el.textContent=t;};
-  window.addEventListener('error',function(e){window.__arachneStatus('加载出错：'+(e.message||e.type)+'（截图发我）');},true);
-  window.addEventListener('unhandledrejection',function(e){window.__arachneStatus('加载出错：'+((e.reason&&e.reason.message)||e.reason||'未知')+'（截图发我）');});
+  window.addEventListener('error',function(e){if(window.__arachneReady&&window.__arachneReady())return;var m=e.message||e.type;if(/Failed to fetch/i.test(m))return;window.__arachneStatus('加载出错：'+m+'（截图发我）');},true);
+  window.addEventListener('unhandledrejection',function(e){if(window.__arachneReady&&window.__arachneReady())return;var m=(e.reason&&e.reason.message)||e.reason||'未知';if(/Failed to fetch/i.test(m))return;window.__arachneStatus('加载出错：'+m+'（截图发我）');});
 
   // 加载修复：模型 CompleteSetup(_state===22) 前，widget 的 document 级
   // pointerdown/mousemove/mouseout 会调用 hitTest->isHit->_model.getDrawableIndex，
@@ -38,7 +38,7 @@
     var t0=Date.now(); if(watchTimer)clearInterval(watchTimer);
     watchTimer=setInterval(function(){
       if(window.__arachneReady()){clearInterval(watchTimer);window.__arachneStatus(name+' 已加载 ✓');setTimeout(function(){el.style.display='none';},3000);}
-      else if(Date.now()-t0>120000){clearInterval(watchTimer);window.__arachneStatus(name+' 120秒还没出来，状态'+(window.__arachneModel?window.__arachneModel._state:'?')+'/22（截图发我）');}
+      else if(Date.now()-t0>240000){clearInterval(watchTimer);window.__arachneStatus(name+' 240秒还没出来，状态'+(window.__arachneModel?window.__arachneModel._state:'?')+'/22（截图发我）');}
     },1000);
   }
   window.__arachneSwitch=function(){
@@ -86,7 +86,7 @@
     if(st!==lastState){lastState=st;lastChange=Date.now();}
     var stuck=Math.round((Date.now()-lastChange)/1000);
     // 看门狗：moc 已下完却卡在后续链(状态>=3)20秒，或下载阶段卡满60秒，自动重试一次
-    if(w&&w.cubism5model&&retries<2&&((st>=3&&st<22&&stuck>=20)||(st>=0&&st<3&&stuck>=60))){
+    if(w&&w.cubism5model&&retries<2&&((st>=3&&st<22&&stuck>=45)||(st>=0&&st<3&&stuck>=90))){
       retries++;lastChange=Date.now();
       try{
         var p=w.models[w.modelId].paths[0];
@@ -95,7 +95,7 @@
       }catch(e){}
       return;
     }
-    if(sec>120){window.__arachneStatus('120 秒还没出来：状态'+st+'/22，widget='+(!!w)+'（截图发我）');clearInterval(iv);return;}
+    if(sec>240){window.__arachneStatus('240 秒还没出来：状态'+st+'/22，widget='+(!!w)+'（截图发我）');clearInterval(iv);return;}
     window.__arachneStatus('Arachne 加载中… '+sec+' 秒（状态'+(st<0?'未启动':st+'/22')+(st>=0&&st<3?'，模型下载中约15MB，期间别点人物':'')+'）');
   },1000);
 })();
@@ -155,7 +155,7 @@
     ]);
     try{localStorage.removeItem('modelId');localStorage.removeItem('modelTexturesId');localStorage.removeItem('waifu-disabled');}catch(e){}
     initWidget({
-      waifuPath: 'https://cdn.jsdmirror.com/gh/uymmer/Arachne-embed@demo/waifu-tips-stage.json?v=stage6',
+      waifuPath: 'https://cdn.jsdmirror.com/gh/uymmer/Arachne-embed@demo/waifu-tips-stage.json?v=stage7',
       cubism2Path: live2d_path + 'live2d.min.js',
       cubism5Path: 'https://cubism.live2d.com/sdk-web/cubismcore/live2dcubismcore.min.js',
       tools: ['hitokoto', 'photo', 'info', 'quit'],
