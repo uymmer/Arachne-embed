@@ -3,11 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Arachne 战衣样板演示（灵动精修版）</title>
+<script>
+/* stage9 性能: widget resizeCanvas 用 clientWidth*devicePixelRatio 设画布 backing,
+   手机 CSS 240px x DPR3 = 720x720 全分辨率渲染(51.8万像素), 是卡顿主因。
+   手机宽度下把 DPR 上限压到 1.5 -> 360x360(13万像素, -75%)。
+   widget 的触摸坐标同样乘 devicePixelRatio, 与 backing 同步缩放, hitTest 不受影响。
+   桌面宽度不压, 清晰度不变。必须在 widget 脚本加载前执行。 */
+(function(){
+  try{
+    var real=window.devicePixelRatio||1;
+    if(real>1.5){
+      Object.defineProperty(window,'devicePixelRatio',{
+        configurable:true,
+        get:function(){return (window.innerWidth<=600||'ontouchstart' in window)?1.5:real;}
+      });
+    }
+  }catch(e){}
+})();
+</script>
+<title>Arachne 战衣样板演示（灵动精修性能版）</title>
 <style>html,body{margin:0;min-height:100%;background:linear-gradient(160deg,#241b3a,#4b2a6b 55%,#171126);color:#fff;font-family:system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif}main{padding:72px 20px}h1{font-size:22px}p{opacity:.85;line-height:1.7}</style>
 </head>
 <body>
-<main><h1>Arachne 战衣样板演示（灵动精修版）</h1><p>灵动精修版：待机头身联动、头发物理摆动、视线小范围跟随手指/鼠标，点她有小反应。人物在右下角，默认半身，点「半」切全身。Alist 正式版未换。</p></main>
+<main><h1>Arachne 战衣样板演示（灵动精修性能版）</h1><p>性能版：手机渲染分辨率上限压到 1.5 倍、眼跟随节流、预热延后，灵动幅度不变。灵动精修版：待机头身联动、头发物理摆动、视线小范围跟随手指/鼠标，点她有小反应。人物在右下角，默认半身，点「半」切全身。Alist 正式版未换。</p></main>
 
 <script>
 (function(){
@@ -44,7 +62,12 @@
     var full=half.replace(/-half\.model3\.json(\?|$)/,'.model3.json$1');
     var dir=full.replace(/[^/]*$/,'');
     [full,dir+'Arachne.moc3',dir+'Arachne.2048/texture_00.png'].forEach(function(u){
-      try{fetch(u,{cache:'force-cache'}).then(function(r){return r.blob();}).catch(function(){});}catch(e){}
+      // stage9: 低优先级预热, 流式丢弃不 blob() 整包驻留内存(原版 15MB blob 抢内存/主线程)
+      try{fetch(u,{cache:'force-cache',priority:'low'}).then(function(r){
+        if(!r.body||!r.body.getReader)return;
+        var rd=r.body.getReader();
+        (function pump(){rd.read().then(function(x){if(!x.done)pump();}).catch(function(){});})();
+      }).catch(function(){});}catch(e){}
     });
   };
   function watchLoaded(name,target){
@@ -103,7 +126,13 @@
     var w=window.__arachneWidget, sec=Math.round((Date.now()-t0)/1000);
     if(window.__arachneModel&&window.__arachneModel._state===22&&w&&!w.loading){
       window.__arachneStatus('Arachne 已加载 ✓');
-      clearInterval(iv);setTimeout(function(){el.style.display='none';},4000);setTimeout(function(){if(window.__arachnePreloadFull)window.__arachnePreloadFull();},1500);return;
+      clearInterval(iv);setTimeout(function(){el.style.display='none';},4000);setTimeout(function(){
+        // stage9: 预热延到空闲时再下 15MB, 不和刚出场/用户触摸抢带宽与 CPU; 省流量/慢网跳过
+        var conn=navigator.connection;
+        if(conn&&(conn.saveData||/2g/.test(conn.effectiveType||'')))return;
+        if(window.requestIdleCallback)requestIdleCallback(function(){window.__arachnePreloadFull&&window.__arachnePreloadFull();},{timeout:8000});
+        else if(window.__arachnePreloadFull)window.__arachnePreloadFull();
+      },12000);return;
     }
     var st=window.__arachneModel?window.__arachneModel._state:-1;
     if(st!==lastState){lastState=st;lastChange=Date.now();}
@@ -178,7 +207,7 @@
     ]);
     try{localStorage.removeItem('modelId');localStorage.removeItem('modelTexturesId');localStorage.removeItem('waifu-disabled');}catch(e){}
     initWidget({
-      waifuPath: 'https://cdn.jsdmirror.com/gh/uymmer/Arachne-embed@demo/waifu-tips-stage.json?v=stage8',
+      waifuPath: 'https://cdn.jsdmirror.com/gh/uymmer/Arachne-embed@demo/waifu-tips-stage.json?v=stage9',
       cubism2Path: live2d_path + 'live2d.min.js',
       cubism5Path: 'https://cubism.live2d.com/sdk-web/cubismcore/live2dcubismcore.min.js',
       tools: ['hitokoto', 'photo', 'info', 'quit'],
@@ -201,10 +230,10 @@
       tool.appendChild(btn);
     }
     setInterval(() => {
-      addHalfButton();
+      if(!document.getElementById('waifu-tool-half'))addHalfButton();
       const widget = window.__arachneWidget;
       if (widget && widget.modelId !== lastModelId) { lastModelId = widget.modelId; window.__arachneHalfBody = true; }
-    }, 500);
+    }, 1000);
   })();
 })();
 </script>
@@ -235,9 +264,15 @@
     lastPtr=Date.now();
     if(!rafG)rafG=requestAnimationFrame(gazeFrame);
   }
-  function gazeFrame(){
-    rafG=0; var c=core(); if(!c||!gaze||touch)return;
-    var idle=Date.now()-lastPtr>2500, k=idle?0.06:0.10, done=true;
+  var lastGazeAt=0;
+  function gazeFrame(now){
+    rafG=0;
+    // stage9: 节流到约30fps(原每帧 setParameter+saveParameters, 120Hz屏翻倍);
+    // 平滑系数按帧率补偿 k:0.10@60 -> 0.19@30, 跟随速度与幅度不变
+    if(now&&now-lastGazeAt<33){rafG=requestAnimationFrame(gazeFrame);return;}
+    lastGazeAt=now||performance.now();
+    var c=core(); if(!c||!gaze||touch)return;
+    var idle=Date.now()-lastPtr>2500, k=idle?0.12:0.19, done=true;
     ['ex','ey','ax','ay','az'].forEach(function(key){
       var t=idle?0:gaze[key]; cur[key]+=(t-cur[key])*k;
       if(Math.abs(t-cur[key])>0.01)done=false;
@@ -263,8 +298,12 @@
     touch={t0:performance.now()};
     if(!rafT)rafT=requestAnimationFrame(touchFrame);
   },true);
+  var lastTouchAt=0;
   function touchFrame(now){
-    rafT=0; var c=core(); if(!touch||!c)return;
+    rafT=0;
+    if(now&&now-lastTouchAt<33){rafT=requestAnimationFrame(touchFrame);return;}
+    lastTouchAt=now||performance.now();
+    var c=core(); if(!touch||!c)return;
     var t=(now-touch.t0)/1000, dur=1.4;
     if(t>=dur){touch=null;
       [0,1,2,6,7,8,11,12,14,15,17,19,20,21,22].forEach(function(i){set(c,i,0);});
