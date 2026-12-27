@@ -34,11 +34,34 @@
   // 换装/半身自接管：不再依赖 widget 回调和 _state===22 守卫（守卫若永不就绪按钮永久没反应）。
   // capture 阶段拦下 widget 原回调，自己 cycle modelId + changeModel，状态条给反馈。
   var lastSwitchAt=0, watchTimer=null;
-  function watchLoaded(name){
-    var t0=Date.now(); if(watchTimer)clearInterval(watchTimer);
+  // stage8: 半身/全身共用同一 moc3+贴图, 切全身=changeModel 重下约15MB,
+  // CDN 冷缓存时卡在状态0/22 超过240秒(stage7 实测)。对策: 半身就绪后后台
+  // 预热全身 model3+moc3+贴图(force-cache), 切换卡住60秒自动重试最多2次。
+  window.__arachnePreloadFull=function(){
+    var w=window.__arachneWidget; if(!w||!w.models||window.__arachnePreloaded)return;
+    var m=w.models[w.modelId||0], half=m&&(Array.isArray(m.paths)?m.paths[0]:m.paths);
+    if(!half)return; window.__arachnePreloaded=true;
+    var full=half.replace(/-half\.model3\.json(\?|$)/,'.model3.json$1');
+    var dir=full.replace(/[^/]*$/,'');
+    [full,dir+'Arachne.moc3',dir+'Arachne.2048/texture_00.png'].forEach(function(u){
+      try{fetch(u,{cache:'force-cache'}).then(function(r){return r.blob();}).catch(function(){});}catch(e){}
+    });
+  };
+  function watchLoaded(name,target){
+    var t0=Date.now(), lastSt=-1, lastChange=Date.now(), tries=0;
+    if(watchTimer)clearInterval(watchTimer);
     watchTimer=setInterval(function(){
-      if(window.__arachneReady()){clearInterval(watchTimer);window.__arachneStatus(name+' 已加载 ✓');setTimeout(function(){el.style.display='none';},3000);}
-      else if(Date.now()-t0>240000){clearInterval(watchTimer);window.__arachneStatus(name+' 240秒还没出来，状态'+(window.__arachneModel?window.__arachneModel._state:'?')+'/22（截图发我）');}
+      if(window.__arachneReady()){clearInterval(watchTimer);window.__arachneStatus(name+' 已加载 ✓');setTimeout(function(){el.style.display='none';},3000);return;}
+      var st=window.__arachneModel?window.__arachneModel._state:-1;
+      if(st!==lastSt){lastSt=st;lastChange=Date.now();}
+      var stuck=Date.now()-lastChange;
+      if(target&&tries<2&&stuck>60000){
+        tries++;lastChange=Date.now();t0=Date.now();
+        window.__arachneStatus(name+'下载卡住（状态'+st+'/22），自动重试第'+tries+'次…');
+        try{window.__arachneWidget.cubism5model.changeModel(target);}catch(e){}
+        return;
+      }
+      if(Date.now()-t0>240000){clearInterval(watchTimer);window.__arachneStatus(name+' 240秒还没出来，状态'+st+'/22（截图发我）');}
     },1000);
   }
   window.__arachneSwitch=function(){
@@ -54,7 +77,7 @@
       else if(w.loadModel)w.loadModel(m.message||'');
       else{window.__arachneStatus('换装失败：widget 未就绪（截图发我）');return;}
     }catch(err){window.__arachneStatus('换装出错：'+err.message+'（截图发我）');return;}
-    watchLoaded(m.name||'新套装');
+    watchLoaded(m.name||'新套装',path);
   };
   window.__arachneHalf=function(){
     var w=window.__arachneWidget;
@@ -67,7 +90,7 @@
     var target=window.__arachneHalfBody?half:half.replace(/-half\.model3\.json(\?|$)/,'.model3.json$1');
     window.__arachneStatus(window.__arachneHalfBody?'切回半身中…':'切全身中，下载约15MB…');
     try{w.cubism5model.changeModel(target);}catch(err){window.__arachneStatus('切半身出错：'+err.message+'（截图发我）');return;}
-    watchLoaded(window.__arachneHalfBody?'半身':'全身');
+    watchLoaded(window.__arachneHalfBody?'半身':'全身',target);
   };
   document.addEventListener('click',function(e){
     var t=e.target; if(!t||!t.closest)return;
@@ -80,7 +103,7 @@
     var w=window.__arachneWidget, sec=Math.round((Date.now()-t0)/1000);
     if(window.__arachneModel&&window.__arachneModel._state===22&&w&&!w.loading){
       window.__arachneStatus('Arachne 已加载 ✓');
-      clearInterval(iv);setTimeout(function(){el.style.display='none';},4000);return;
+      clearInterval(iv);setTimeout(function(){el.style.display='none';},4000);setTimeout(function(){if(window.__arachnePreloadFull)window.__arachnePreloadFull();},1500);return;
     }
     var st=window.__arachneModel?window.__arachneModel._state:-1;
     if(st!==lastState){lastState=st;lastChange=Date.now();}
@@ -155,7 +178,7 @@
     ]);
     try{localStorage.removeItem('modelId');localStorage.removeItem('modelTexturesId');localStorage.removeItem('waifu-disabled');}catch(e){}
     initWidget({
-      waifuPath: 'https://cdn.jsdmirror.com/gh/uymmer/Arachne-embed@demo/waifu-tips-stage.json?v=stage7',
+      waifuPath: 'https://cdn.jsdmirror.com/gh/uymmer/Arachne-embed@demo/waifu-tips-stage.json?v=stage8',
       cubism2Path: live2d_path + 'live2d.min.js',
       cubism5Path: 'https://cubism.live2d.com/sdk-web/cubismcore/live2dcubismcore.min.js',
       tools: ['hitokoto', 'photo', 'info', 'quit'],
