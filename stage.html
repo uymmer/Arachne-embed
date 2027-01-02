@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>
-/* stage9 性能: widget resizeCanvas 用 clientWidth*devicePixelRatio 设画布 backing,
+/* stage10 性能: widget resizeCanvas 用 clientWidth*devicePixelRatio 设画布 backing,
    手机 CSS 240px x DPR3 = 720x720 全分辨率渲染(51.8万像素), 是卡顿主因。
    手机宽度下把 DPR 上限压到 1.5 -> 360x360(13万像素, -75%)。
    widget 的触摸坐标同样乘 devicePixelRatio, 与 backing 同步缩放, hitTest 不受影响。
@@ -21,11 +21,11 @@
   }catch(e){}
 })();
 </script>
-<title>Arachne 战衣样板演示（灵动精修性能版）</title>
+<title>Arachne 战衣样板演示（灵动精修瘦身版）</title>
 <style>html,body{margin:0;min-height:100%;background:linear-gradient(160deg,#241b3a,#4b2a6b 55%,#171126);color:#fff;font-family:system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif}main{padding:72px 20px}h1{font-size:22px}p{opacity:.85;line-height:1.7}</style>
 </head>
 <body>
-<main><h1>Arachne 战衣样板演示（灵动精修性能版）</h1><p>性能版：手机渲染分辨率上限压到 1.5 倍、眼跟随节流、预热延后，灵动幅度不变。灵动精修版：待机头身联动、头发物理摆动、视线小范围跟随手指/鼠标，点她有小反应。人物在右下角，默认半身，点「半」切全身。Alist 正式版未换。</p></main>
+<main><h1>Arachne 战衣样板演示（灵动精修瘦身版）</h1><p>性能版：手机渲染分辨率上限压到 1.5 倍、眼跟随节流、预热延后，灵动幅度不变。灵动精修版：待机头身联动、头发物理摆动、视线小范围跟随手指/鼠标，点她有小反应。人物在右下角，默认半身，点「半」切全身。Alist 正式版未换。</p></main>
 
 <script>
 (function(){
@@ -62,7 +62,7 @@
     var full=half.replace(/-half\.model3\.json(\?|$)/,'.model3.json$1');
     var dir=full.replace(/[^/]*$/,'');
     [full,dir+'Arachne.moc3',dir+'Arachne.2048/texture_00.png'].forEach(function(u){
-      // stage9: 低优先级预热, 流式丢弃不 blob() 整包驻留内存(原版 15MB blob 抢内存/主线程)
+      // stage10: 低优先级预热, 流式丢弃不 blob() 整包驻留内存(原版 15MB blob 抢内存/主线程)
       try{fetch(u,{cache:'force-cache',priority:'low'}).then(function(r){
         if(!r.body||!r.body.getReader)return;
         var rd=r.body.getReader();
@@ -127,7 +127,7 @@
     if(window.__arachneModel&&window.__arachneModel._state===22&&w&&!w.loading){
       window.__arachneStatus('Arachne 已加载 ✓');
       clearInterval(iv);setTimeout(function(){el.style.display='none';},4000);setTimeout(function(){
-        // stage9: 预热延到空闲时再下 15MB, 不和刚出场/用户触摸抢带宽与 CPU; 省流量/慢网跳过
+        // stage10: 预热延到空闲时再下 15MB, 不和刚出场/用户触摸抢带宽与 CPU; 省流量/慢网跳过
         var conn=navigator.connection;
         if(conn&&(conn.saveData||/2g/.test(conn.effectiveType||'')))return;
         if(window.requestIdleCallback)requestIdleCallback(function(){window.__arachnePreloadFull&&window.__arachnePreloadFull();},{timeout:8000});
@@ -207,7 +207,7 @@
     ]);
     try{localStorage.removeItem('modelId');localStorage.removeItem('modelTexturesId');localStorage.removeItem('waifu-disabled');}catch(e){}
     initWidget({
-      waifuPath: 'https://cdn.jsdmirror.com/gh/uymmer/Arachne-embed@demo/waifu-tips-stage.json?v=stage9',
+      waifuPath: 'https://cdn.jsdmirror.com/gh/uymmer/Arachne-embed@demo/waifu-tips-stage.json?v=stage10',
       cubism2Path: live2d_path + 'live2d.min.js',
       cubism5Path: 'https://cubism.live2d.com/sdk-web/cubismcore/live2dcubismcore.min.js',
       tools: ['hitokoto', 'photo', 'info', 'quit'],
@@ -267,7 +267,7 @@
   var lastGazeAt=0;
   function gazeFrame(now){
     rafG=0;
-    // stage9: 节流到约30fps(原每帧 setParameter+saveParameters, 120Hz屏翻倍);
+    // stage10: 节流到约30fps(原每帧 setParameter+saveParameters, 120Hz屏翻倍);
     // 平滑系数按帧率补偿 k:0.10@60 -> 0.19@30, 跟随速度与幅度不变
     if(now&&now-lastGazeAt<33){rafG=requestAnimationFrame(gazeFrame);return;}
     lastGazeAt=now||performance.now();
